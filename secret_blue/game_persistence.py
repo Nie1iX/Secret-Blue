@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from random import Random
 from typing import Any
+from uuid import uuid4
 
 from secret_blue.domain import Lobby, Player
 from secret_blue.game import Action, GamePlayer, Match, Phase, Policy, Role
@@ -87,6 +88,7 @@ def _lobby_from_state(state: dict[str, Any]) -> Lobby:
 
 def _match_to_state(match: Match) -> dict[str, Any]:
     return {
+        "match_id": match.match_id,
         "chat_id": match.chat_id,
         "initiator_id": match.initiator_id,
         "players": [
@@ -132,6 +134,7 @@ def _match_from_state(state: dict[str, Any], random: Random) -> Match:
         policy_deck=[Policy(value) for value in state["policy_deck"]],
         phase=Phase[str(state["phase"])],
         random=random,
+        match_id=str(state.get("match_id") or uuid4().hex),
         president_index=int(state["president_index"]),
         liberal_policies=int(state["liberal_policies"]),
         fascist_policies=int(state["fascist_policies"]),

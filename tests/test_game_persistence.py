@@ -39,6 +39,7 @@ def test_restores_active_match_after_a_process_restart(tmp_path):
 
     assert restored is not None
     assert restored.phase is Phase.NOMINATE_CHANCELLOR
+    assert restored.match_id == original.match_id
     assert restored.turn_order == original.turn_order
     assert restored.policy_deck == original.policy_deck
     assert {user_id: player.role for user_id, player in restored.players.items()} == {

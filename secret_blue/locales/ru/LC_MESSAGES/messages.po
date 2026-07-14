@@ -170,6 +170,9 @@ msgstr "Активного голосования нет."
 msgid "stats.reminder"
 msgstr "Пожалуйста, проголосуйте: {players}"
 
+msgid "stats.summary"
+msgstr "Ваши игры: {games}\nПобеды: {wins}\nВыжили: {survived}\n\nИгры группы: {group_games}\nПобеды либералов: {liberal_wins}\nПобеды фашистов: {fascist_wins}"
+
 msgid "language.choose"
 msgstr "Выберите язык:"
 

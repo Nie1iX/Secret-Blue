@@ -4,7 +4,7 @@ This project is derived from [d0tcc/Secret-Blue](https://github.com/d0tcc/Secret
 
 ## Features
 
-The bot runs on aiogram 3 with a Telegram-independent rules engine. It supports the full Secret Blue game lifecycle: lobbies, secret roles, elections, policy sessions, vetoes, executive powers, end-game conditions, and group voting reminders. Personal and group language choices are stored independently in SQLite; Russian and English are included.
+The bot runs on aiogram 3 with a Telegram-independent rules engine. It supports the full Secret Blue game lifecycle: lobbies, secret roles, elections, policy sessions, vetoes, executive powers, end-game conditions, and group voting reminders. Active games resume after a process restart, and completed games are retained for group statistics. Personal and group language choices are stored independently in SQLite; Russian and English are included.
 
 ## Localization
 
@@ -64,4 +64,4 @@ The Compose volume keeps the SQLite database at `/data/secret_blue.db` across co
 
 ## Game commands
 
-`/start`, `/help`, `/symbols`, `/rules`, `/ping`, `/newgame`, `/join`, `/startgame`, `/cancelgame`, `/board`, `/votes`, and `/calltovote`.
+`/start`, `/help`, `/symbols`, `/rules`, `/ping`, `/newgame`, `/join`, `/startgame`, `/cancelgame`, `/board`, `/votes`, `/stats`, and `/calltovote`.

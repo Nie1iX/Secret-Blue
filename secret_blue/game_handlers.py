@@ -13,6 +13,7 @@ from secret_blue.game import Action, ElectionResult, GamePlayer, Match, Phase, P
 from secret_blue.game_store import CreateResult, GameStore
 from secret_blue.i18n import DEFAULT_LANGUAGE, Translator
 from secret_blue.settings_store import SettingsStore
+from secret_blue.statistics_store import StatisticsStore
 
 
 class GameCallback(CallbackData, prefix="game"):
@@ -23,7 +24,7 @@ class GameCallback(CallbackData, prefix="game"):
     value: str
 
 
-def create_game_router(games: GameStore, settings: SettingsStore) -> Router:
+def create_game_router(games: GameStore, settings: SettingsStore, statistics: StatisticsStore) -> Router:
     """Create command and callback handlers for the game engine."""
     router = Router(name="game")
 
@@ -141,6 +142,26 @@ def create_game_router(games: GameStore, settings: SettingsStore) -> Router:
             return
         await message.answer(translator.text("stats.votes", count=len(match.votes), total=len(match.alive_player_ids)))
 
+    @router.message(Command("stats"))
+    async def statistics_command(message: Message) -> None:
+        if not _is_group(message):
+            await message.answer(_translator(settings, message).text("group.only"))
+            return
+        user = _user(message)
+        player = statistics.player_statistics(message.chat.id, user.id)
+        chat = statistics.chat_statistics(message.chat.id)
+        await message.answer(
+            _group_translator(settings, message.chat.id).text(
+                "stats.summary",
+                games=player.games,
+                wins=player.wins,
+                survived=player.survived,
+                group_games=chat.games,
+                liberal_wins=chat.liberal_wins,
+                fascist_wins=chat.fascist_wins,
+            )
+        )
+
     @router.message(Command("calltovote"))
     async def call_to_vote(message: Message) -> None:
         match = games.match(message.chat.id)
@@ -188,17 +209,17 @@ def create_game_router(games: GameStore, settings: SettingsStore) -> Router:
         translator = _group_translator(settings, match.chat_id)
         await bot.send_message(match.chat_id, translator.text("vote.passed" if result is ElectionResult.PASSED else "vote.failed"))
         if match.phase is Phase.FINISHED:
-            await _finish(bot, settings, games, match)
+            await _finish(bot, settings, games, statistics, match)
         else:
             await _advance(bot, settings, games, match)
 
     @router.callback_query(GameCallback.filter(F.operation == "discard"))
     async def discard(callback: CallbackQuery, callback_data: GameCallback, bot: Bot) -> None:
-        await _choose_policy(games, settings, callback, callback_data, bot, president=True)
+        await _choose_policy(games, settings, statistics, callback, callback_data, bot, president=True)
 
     @router.callback_query(GameCallback.filter(F.operation == "enact"))
     async def enact(callback: CallbackQuery, callback_data: GameCallback, bot: Bot) -> None:
-        await _choose_policy(games, settings, callback, callback_data, bot, president=False)
+        await _choose_policy(games, settings, statistics, callback, callback_data, bot, president=False)
 
     @router.callback_query(GameCallback.filter(F.operation == "veto"))
     async def veto(callback: CallbackQuery, callback_data: GameCallback, bot: Bot) -> None:
@@ -252,7 +273,7 @@ def create_game_router(games: GameStore, settings: SettingsStore) -> Router:
                 translator.text("action.special_done", president=match.players[callback.from_user.id].name, name=match.players[result.target_id].name),
             )
         if match.phase is Phase.FINISHED:
-            await _finish(bot, settings, games, match)
+            await _finish(bot, settings, games, statistics, match)
         else:
             await _advance(bot, settings, games, match)
 
@@ -260,7 +281,13 @@ def create_game_router(games: GameStore, settings: SettingsStore) -> Router:
 
 
 async def _choose_policy(
-    games: GameStore, settings: SettingsStore, callback: CallbackQuery, callback_data: GameCallback, bot: Bot, president: bool
+    games: GameStore,
+    settings: SettingsStore,
+    statistics: StatisticsStore,
+    callback: CallbackQuery,
+    callback_data: GameCallback,
+    bot: Bot,
+    president: bool,
 ) -> None:
     match = _match_for_callback(games, callback_data)
     if match is None:
@@ -282,7 +309,7 @@ async def _choose_policy(
         _group_translator(settings, match.chat_id).text("policy.enacted", policy=_label(_group_translator(settings, match.chat_id), policy)),
     )
     if match.phase is Phase.FINISHED:
-        await _finish(bot, settings, games, match)
+        await _finish(bot, settings, games, statistics, match)
     else:
         await _advance(bot, settings, games, match)
 
@@ -414,8 +441,9 @@ async def _announce_winner(bot: Bot, settings: SettingsStore, match: Match) -> N
     await bot.send_message(match.chat_id, translator.text("game.over", winner=_label(translator, match.winner_party), roles=roles))
 
 
-async def _finish(bot: Bot, settings: SettingsStore, games: GameStore, match: Match) -> None:
+async def _finish(bot: Bot, settings: SettingsStore, games: GameStore, statistics: StatisticsStore, match: Match) -> None:
     """Announce and discard a completed match."""
+    statistics.record(match)
     await _announce_winner(bot, settings, match)
     games.cancel(match.chat_id)
 

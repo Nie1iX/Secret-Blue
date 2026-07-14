@@ -170,6 +170,9 @@ msgstr "There is no active vote."
 msgid "stats.reminder"
 msgstr "Please vote: {players}"
 
+msgid "stats.summary"
+msgstr "Your games: {games}\nWins: {wins}\nSurvived: {survived}\n\nGroup games: {group_games}\nLiberal wins: {liberal_wins}\nFascist wins: {fascist_wins}"
+
 msgid "language.choose"
 msgstr "Choose a language:"
 

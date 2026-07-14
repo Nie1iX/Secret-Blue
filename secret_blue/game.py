@@ -3,6 +3,7 @@
 from dataclasses import dataclass, field
 from enum import Enum, auto
 from random import Random
+from uuid import uuid4
 
 from secret_blue.domain import Lobby
 
@@ -126,6 +127,7 @@ class Match:
     policy_deck: list[Policy]
     phase: Phase
     random: Random = field(repr=False)
+    match_id: str = field(default_factory=lambda: uuid4().hex)
     president_index: int = 0
     liberal_policies: int = 0
     fascist_policies: int = 0
