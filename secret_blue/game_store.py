@@ -6,6 +6,7 @@ from random import Random
 
 from secret_blue.domain import JoinResult, Lobby, Player, StartResult
 from secret_blue.game import Match
+from secret_blue.game_persistence import GamePersistence
 
 
 class CreateResult(Enum):
@@ -20,8 +21,13 @@ class GameStore:
     """Keep one game lifecycle per Telegram group."""
 
     random: Random
+    persistence: GamePersistence | None = None
     _lobbies: dict[int, Lobby] = field(default_factory=dict)
     _matches: dict[int, Match] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        if self.persistence is not None:
+            self._lobbies, self._matches = self.persistence.load(self.random)
 
     def lobby(self, chat_id: int) -> Lobby | None:
         """Return the lobby for a group, if present."""
@@ -36,6 +42,7 @@ class GameStore:
         if chat_id in self._lobbies or chat_id in self._matches:
             return CreateResult.EXISTS
         self._lobbies[chat_id] = Lobby(chat_id=chat_id, initiator_id=initiator_id)
+        self._save_lobby(chat_id)
         return CreateResult.CREATED
 
     def join(self, chat_id: int, player: Player) -> JoinResult:
@@ -43,7 +50,10 @@ class GameStore:
         lobby = self.lobby(chat_id)
         if lobby is None:
             return JoinResult.MISSING
-        return lobby.join(player)
+        result = lobby.join(player)
+        if result is JoinResult.JOINED:
+            self._save_lobby(chat_id)
+        return result
 
     def start(self, chat_id: int, actor_id: int, is_admin: bool) -> StartResult:
         """Start a valid authorized lobby."""
@@ -54,14 +64,36 @@ class GameStore:
         if result is StartResult.STARTED:
             self._matches[chat_id] = Match.from_lobby(lobby, self.random)
             del self._lobbies[chat_id]
+            self._save_match(chat_id)
         return result
 
     def cancel(self, chat_id: int) -> bool:
         """Remove a pending lobby or active match."""
         if chat_id in self._lobbies:
             del self._lobbies[chat_id]
+            self._delete_snapshot(chat_id)
             return True
         if chat_id in self._matches:
             del self._matches[chat_id]
+            self._delete_snapshot(chat_id)
             return True
         return False
+
+    def save(self, chat_id: int) -> None:
+        """Persist the current active state after a match transition."""
+        if chat_id in self._lobbies:
+            self._save_lobby(chat_id)
+        elif chat_id in self._matches:
+            self._save_match(chat_id)
+
+    def _save_lobby(self, chat_id: int) -> None:
+        if self.persistence is not None:
+            self.persistence.save_lobby(self._lobbies[chat_id])
+
+    def _save_match(self, chat_id: int) -> None:
+        if self.persistence is not None:
+            self.persistence.save_match(self._matches[chat_id])
+
+    def _delete_snapshot(self, chat_id: int) -> None:
+        if self.persistence is not None:
+            self.persistence.delete(chat_id)

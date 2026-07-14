@@ -8,6 +8,7 @@ from aiogram import Bot, Dispatcher
 from secret_blue.config import Settings, load_settings
 from secret_blue.handlers import create_router
 from secret_blue.game_handlers import create_game_router
+from secret_blue.game_persistence import GamePersistence
 from secret_blue.game_store import GameStore
 from secret_blue.i18n import I18N, LocaleMiddleware
 from secret_blue.settings_store import SettingsStore
@@ -17,7 +18,7 @@ def create_dispatcher(store: SettingsStore) -> Dispatcher:
     """Build the application's aiogram dispatcher."""
     dispatcher = Dispatcher()
     dispatcher.include_router(create_router(store))
-    dispatcher.include_router(create_game_router(GameStore(Random()), store))
+    dispatcher.include_router(create_game_router(GameStore(Random(), GamePersistence(store.database_path)), store))
     LocaleMiddleware(I18N, store).setup(dispatcher)
     return dispatcher
 

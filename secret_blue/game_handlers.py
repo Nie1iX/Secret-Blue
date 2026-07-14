@@ -102,7 +102,7 @@ def create_game_router(games: GameStore, settings: SettingsStore) -> Router:
         assert match is not None
         await message.answer(translator.text("game.started", players=len(match.players)))
         await _inform_roles(bot, settings, match)
-        await _advance(bot, settings, match)
+        await _advance(bot, settings, games, match)
 
     @router.message(Command("cancelgame"))
     async def cancel_game(message: Message, bot: Bot) -> None:
@@ -166,8 +166,9 @@ def create_game_router(games: GameStore, settings: SettingsStore) -> Router:
         except ValueError:
             await callback.answer(_group_translator(settings, match.chat_id).text("error.unavailable"), show_alert=True)
             return
+        games.save(match.chat_id)
         await callback.answer()
-        await _advance(bot, settings, match)
+        await _advance(bot, settings, games, match)
 
     @router.callback_query(GameCallback.filter(F.operation == "vote"))
     async def vote(callback: CallbackQuery, callback_data: GameCallback, bot: Bot) -> None:
@@ -180,6 +181,7 @@ def create_game_router(games: GameStore, settings: SettingsStore) -> Router:
         except ValueError:
             await callback.answer(_group_translator(settings, match.chat_id).text("error.unavailable"), show_alert=True)
             return
+        games.save(match.chat_id)
         await callback.answer()
         if result is ElectionResult.PENDING:
             return
@@ -188,7 +190,7 @@ def create_game_router(games: GameStore, settings: SettingsStore) -> Router:
         if match.phase is Phase.FINISHED:
             await _finish(bot, settings, games, match)
         else:
-            await _advance(bot, settings, match)
+            await _advance(bot, settings, games, match)
 
     @router.callback_query(GameCallback.filter(F.operation == "discard"))
     async def discard(callback: CallbackQuery, callback_data: GameCallback, bot: Bot) -> None:
@@ -212,8 +214,9 @@ def create_game_router(games: GameStore, settings: SettingsStore) -> Router:
         except ValueError:
             await callback.answer(_group_translator(settings, match.chat_id).text("error.unavailable"), show_alert=True)
             return
+        games.save(match.chat_id)
         await callback.answer()
-        await _advance(bot, settings, match)
+        await _advance(bot, settings, games, match)
 
     @router.callback_query(GameCallback.filter(F.operation == "action"))
     async def action(callback: CallbackQuery, callback_data: GameCallback, bot: Bot) -> None:
@@ -227,6 +230,7 @@ def create_game_router(games: GameStore, settings: SettingsStore) -> Router:
         except ValueError:
             await callback.answer(_group_translator(settings, match.chat_id).text("error.unavailable"), show_alert=True)
             return
+        games.save(match.chat_id)
         await callback.answer()
         translator = _group_translator(settings, match.chat_id)
         if result.party is not None and result.target_id is not None:
@@ -250,7 +254,7 @@ def create_game_router(games: GameStore, settings: SettingsStore) -> Router:
         if match.phase is Phase.FINISHED:
             await _finish(bot, settings, games, match)
         else:
-            await _advance(bot, settings, match)
+            await _advance(bot, settings, games, match)
 
     return router
 
@@ -271,6 +275,7 @@ async def _choose_policy(
     except ValueError:
         await callback.answer(_group_translator(settings, match.chat_id).text("error.unavailable"), show_alert=True)
         return
+    games.save(match.chat_id)
     await callback.answer()
     await bot.send_message(
         match.chat_id,
@@ -279,10 +284,10 @@ async def _choose_policy(
     if match.phase is Phase.FINISHED:
         await _finish(bot, settings, games, match)
     else:
-        await _advance(bot, settings, match)
+        await _advance(bot, settings, games, match)
 
 
-async def _advance(bot: Bot, settings: SettingsStore, match: Match) -> None:
+async def _advance(bot: Bot, settings: SettingsStore, games: GameStore, match: Match) -> None:
     translator = _group_translator(settings, match.chat_id)
     if match.phase is Phase.NOMINATE_CHANCELLOR:
         assert match.president_id is not None
@@ -325,17 +330,18 @@ async def _advance(bot: Bot, settings: SettingsStore, match: Match) -> None:
         builder.button(text=translator.text("veto.reject"), callback_data=GameCallback(chat_id=match.chat_id, operation="veto", value="reject"))
         await bot.send_message(match.president_id, _user_translator_for_player(settings, match.players[match.president_id]).text("veto.prompt"), reply_markup=builder.as_markup())
     elif match.phase is Phase.EXECUTIVE_ACTION:
-        await _prompt_action(bot, settings, match)
+        await _prompt_action(bot, settings, games, match)
 
 
-async def _prompt_action(bot: Bot, settings: SettingsStore, match: Match) -> None:
+async def _prompt_action(bot: Bot, settings: SettingsStore, games: GameStore, match: Match) -> None:
     assert match.president_id is not None and match.pending_action is not None
     president = match.players[match.president_id]
     translator = _user_translator_for_player(settings, president)
     if match.pending_action is Action.PEEK:
         result = match.perform_action(president.user_id)
+        games.save(match.chat_id)
         await bot.send_message(president.user_id, translator.text("action.peek", policies=", ".join(_label(translator, policy) for policy in result.policies)))
-        await _advance(bot, settings, match)
+        await _advance(bot, settings, games, match)
         return
     key = {
         Action.INSPECT: "action.inspect",
