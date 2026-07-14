@@ -1,0 +1,1 @@
+"""Secret Blue Telegram bot."""
