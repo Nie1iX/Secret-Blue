@@ -1,4 +1,3 @@
-Constants/Config.py
 *.db
 *.log
 non-upload*.py
@@ -6,4 +5,3 @@ non-upload*.py
 **/.vscode
 venv
 stats.json
-Tasks.txt
