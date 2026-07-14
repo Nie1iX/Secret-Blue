@@ -1,0 +1,12 @@
+services:
+  bot:
+    build: .
+    environment:
+      BOT_TOKEN: ${BOT_TOKEN:?Set BOT_TOKEN in .env}
+      DATABASE_PATH: /data/secret_blue.db
+    restart: unless-stopped
+    volumes:
+      - secret-blue-data:/data
+
+volumes:
+  secret-blue-data:

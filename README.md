@@ -45,6 +45,18 @@ uv run --group dev ruff check secret_blue tests
 uv run --group dev mypy secret_blue
 ```
 
+## Deployment
+
+Copy the environment template, set a real token, and run the bot with Docker Compose:
+
+```bash
+cp .env.example .env
+# edit .env and replace BOT_TOKEN
+docker compose up --build -d
+```
+
+The Compose volume keeps the SQLite database at `/data/secret_blue.db` across container restarts. Stop the bot with `docker compose down`; add `--volumes` only when intentionally discarding its state.
+
 ## Language commands
 
 - `/language` — choose the language for direct messages.
