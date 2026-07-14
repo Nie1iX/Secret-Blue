@@ -1,35 +1,55 @@
-# Телеграм-бот для карточной игры Тайный Гитлер
-За основу был взят [Secret-Hitler](https://github.com/d0tcc/Secret-Blue),переписан под aiogram и переведён с добавлением дополнительных функций.
+# Secret Blue Telegram Bot
 
-## Старт
-Для начала игры нужно перейти к боту по ссылке [t.me/thesecrethitlerbot](https://t.me/secrethitler_russian_bot) или через юзернейм @secrethitler_russian_bot.
-Запустите бота и добавьте его в свою группу. Для игры требуется 5-10 игроков, они также должны запустить бота в личных сообщениях с ним.
-Если Вы нашли баг, просьба сообщить мне через [Telegram](https://t.me/Nie1iX) (@Nie1iX).
+This project is derived from [d0tcc/Secret-Blue](https://github.com/d0tcc/Secret-Blue). It preserves the original game rules and the [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) license.
 
-## Доступны следующие команды:
+## Features
 
-/help - Информация о доступных командах
+The bot runs on aiogram 3 with a Telegram-independent rules engine. It supports the full Secret Blue game lifecycle: lobbies, secret roles, elections, policy sessions, vetoes, executive powers, end-game conditions, and group voting reminders. Personal and group language choices are stored independently in SQLite; Russian and English are included.
 
-/start - Краткая информация об игре "Тайный Гитлер"
+## Localization
 
-/symbols - Пояснение всех возможных на доске символов
+Localization uses aiogram's built-in gettext integration. Source catalogues are in `secret_blue/locales/<locale>/LC_MESSAGES/messages.po`; their compiled `messages.mo` files are included for runtime. After editing a catalogue, rebuild it before running the bot:
 
-/rules - Ссылка на официальные правила "Тайного Гитлера"
+```bash
+uv run pybabel compile --directory secret_blue/locales --domain messages
+```
 
-/newgame - Создать новую игру
+The middleware selects the saved group language for group events and the saved user language for private events. If no setting exists, it falls back to the supported base language from Telegram (for example, `ru-RU` becomes `ru`) and then English.
 
-/join - Присоединиться к существующей игре
+## Development
 
-/startgame - Запуск существующей игры
+Install dependencies with [uv](https://docs.astral.sh/uv/):
 
-/cancelgame - Отмена существующей игры, все данные игры будут потеряны
+```bash
+uv sync --group dev
+```
 
-/board - Вывод текущей доски с фашистскими и либеральными актами, указом Президента и счетчиком выборов
+Set the bot token and optionally the SQLite database location:
 
-/votes - Показ статуса текущего голосования
+```bash
+export BOT_TOKEN=123456:token
+export DATABASE_PATH=secret_blue.db
+```
 
-/calltovote - Призвать (пингануть) игроков проголосовать
+Run the new application:
 
-## Copyright and licence
-[Secret Hitler](http://secrethitler.com/) (© 2016 GOAT, WOLF, & CABBAGE) is designed by Max Temkin (Cards Against Humanity, Humans vs. Zombies) Mike Boxleiter (Solipskier, TouchTone), Tommy Maranges (Philosophy Bro) and illustrated by Mackenzie Schubert (Letter Tycoon, Penny Press).
-Secret Hitler is licensed under [Creative Commons BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) and so is this bot.
+```bash
+uv run python -m secret_blue.app
+```
+
+Run the verification suite:
+
+```bash
+uv run --group dev pytest -q
+uv run --group dev ruff check secret_blue tests
+uv run --group dev mypy secret_blue
+```
+
+## Language commands
+
+- `/language` — choose the language for direct messages.
+- `/grouplanguage` — choose the language for group messages. Only a group administrator can change it.
+
+## Game commands
+
+`/start`, `/help`, `/symbols`, `/rules`, `/ping`, `/newgame`, `/join`, `/startgame`, `/cancelgame`, `/board`, `/votes`, and `/calltovote`.
