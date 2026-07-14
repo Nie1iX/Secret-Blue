@@ -1,0 +1,198 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Secret Blue\n"
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "start.description"
+msgstr "Secret Blue is a social deduction game for 5-10 players. Add the bot to a group and use /newgame to begin."
+
+msgid "help.commands"
+msgstr "Commands: /newgame, /join, /startgame, /cancelgame, /board, /votes, /calltovote, /language, /grouplanguage."
+
+msgid "rules.link"
+msgstr "Official rules: https://www.secrethitler.com/"
+
+msgid "symbols.text"
+msgstr "Board symbols: 🔮 policy peek, 🔎 investigation, 🗡 execution, 👔 special election."
+
+msgid "ping"
+msgstr "pong"
+
+msgid "error.unavailable"
+msgstr "This action is no longer available."
+
+msgid "join.private_chat"
+msgstr "Start a private chat with the bot, then use /join again."
+
+msgid "group.only"
+msgstr "This command can only be used in a group."
+
+msgid "lobby.exists"
+msgstr "A lobby or game already exists in this group."
+
+msgid "lobby.created"
+msgstr "New game created!"
+
+msgid "lobby.joined"
+msgstr "{name} joined the lobby."
+
+msgid "lobby.already_joined"
+msgstr "You are already in the lobby."
+
+msgid "lobby.full"
+msgstr "The lobby is full. Start the game with /startgame."
+
+msgid "lobby.missing"
+msgstr "There is no lobby in this group. Create one with /newgame."
+
+msgid "lobby.started"
+msgstr "The game has already started."
+
+msgid "lobby.need_players"
+msgstr "The lobby needs 5-10 players before it can start."
+
+msgid "lobby.start_forbidden"
+msgstr "Only the lobby creator or a group administrator can start the game."
+
+msgid "game.started"
+msgstr "The game has started with {players} players. Check your private chat for your secret role."
+
+msgid "game.cancelled"
+msgstr "Game cancelled."
+
+msgid "game.role"
+msgstr "Your secret role is {role}. Your party is {party}."
+
+msgid "game.fascists"
+msgstr "Your fellow fascists: {names}. Blue is {blue}."
+
+msgid "game.blue_fascist"
+msgstr "Your fellow fascist is {name}."
+
+msgid "round.nominate"
+msgstr "The next presidential candidate is {president}. {president}, choose a Chancellor in private chat."
+
+msgid "round.choose_chancellor"
+msgstr "Choose a Chancellor."
+
+msgid "round.nominated"
+msgstr "President {president} nominated {chancellor}. Vote in private chat."
+
+msgid "vote.prompt"
+msgstr "Elect {president} as President and {chancellor} as Chancellor?"
+
+msgid "vote.yes"
+msgstr "Yes"
+
+msgid "vote.no"
+msgstr "No"
+
+msgid "vote.recorded"
+msgstr "Your vote has been recorded."
+
+msgid "vote.passed"
+msgstr "The election passed."
+
+msgid "vote.failed"
+msgstr "The election failed."
+
+msgid "policy.discard"
+msgstr "Choose one policy to discard."
+
+msgid "policy.enact"
+msgstr "Choose one policy to enact."
+
+msgid "policy.veto"
+msgstr "Request veto"
+
+msgid "policy.enacted"
+msgstr "A {policy} policy was enacted."
+
+msgid "veto.prompt"
+msgstr "The Chancellor requested a veto. Accept it?"
+
+msgid "veto.accept"
+msgstr "Accept veto"
+
+msgid "veto.reject"
+msgstr "Reject veto"
+
+msgid "veto.accepted"
+msgstr "The veto was accepted."
+
+msgid "veto.rejected"
+msgstr "The veto was rejected."
+
+msgid "anarchy"
+msgstr "ANARCHY! The top policy is enacted."
+
+msgid "action.peek"
+msgstr "The top three policies are: {policies}"
+
+msgid "action.inspect"
+msgstr "Choose a player to inspect."
+
+msgid "action.execute"
+msgstr "Choose a player to execute."
+
+msgid "action.special"
+msgstr "Choose the next presidential candidate."
+
+msgid "action.inspected"
+msgstr "{name}'s party is {party}."
+
+msgid "action.executed"
+msgstr "President {president} executed {name}."
+
+msgid "action.special_done"
+msgstr "President {president} chose {name} as the next presidential candidate."
+
+msgid "game.over"
+msgstr "Game over: {winner} win.\n\n{roles}"
+
+msgid "board"
+msgstr "Liberal policies: {liberal}/5\nFascist policies: {fascist}/6\nFailed elections: {failed}/3\nPresident order: {order}\nPolicies remaining: {remaining}"
+
+msgid "roles"
+msgstr "{name}: {role}{dead}"
+
+msgid "dead"
+msgstr " (dead)"
+
+msgid "stats.votes"
+msgstr "Votes received: {count}/{total}."
+
+msgid "stats.missing"
+msgstr "There is no active vote."
+
+msgid "stats.reminder"
+msgstr "Please vote: {players}"
+
+msgid "language.choose"
+msgstr "Choose a language:"
+
+msgid "language.saved"
+msgstr "Your language: {language}."
+
+msgid "language.group_saved"
+msgstr "Group language: {language}."
+
+msgid "language.admin_only"
+msgstr "Only group administrators can change the group language."
+
+msgid "label.liberal"
+msgstr "Liberal"
+
+msgid "label.fascist"
+msgstr "Fascist"
+
+msgid "label.blue"
+msgstr "Blue"
+
+msgid "label.policy.liberal"
+msgstr "liberal"
+
+msgid "label.policy.fascist"
+msgstr "fascist"

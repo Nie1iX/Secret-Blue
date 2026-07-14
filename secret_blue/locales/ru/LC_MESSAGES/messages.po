@@ -1,0 +1,198 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Secret Blue\n"
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "start.description"
+msgstr "«Тайный Гитлер» — игра на социальную дедукцию для 5-10 игроков. Добавьте бота в группу и используйте /newgame."
+
+msgid "help.commands"
+msgstr "Команды: /newgame, /join, /startgame, /cancelgame, /board, /votes, /calltovote, /language, /grouplanguage."
+
+msgid "rules.link"
+msgstr "Официальные правила: https://www.secrethitler.com/"
+
+msgid "symbols.text"
+msgstr "Символы на доске: 🔮 просмотр законов, 🔎 проверка партии, 🗡 казнь, 👔 внеочередные выборы."
+
+msgid "ping"
+msgstr "pong"
+
+msgid "error.unavailable"
+msgstr "Это действие больше недоступно."
+
+msgid "join.private_chat"
+msgstr "Запустите личный чат с ботом, затем повторите /join."
+
+msgid "group.only"
+msgstr "Эта команда работает только в группе."
+
+msgid "lobby.exists"
+msgstr "В этой группе уже есть лобби или активная игра."
+
+msgid "lobby.created"
+msgstr "Новая игра создана!"
+
+msgid "lobby.joined"
+msgstr "{name} присоединился к лобби."
+
+msgid "lobby.already_joined"
+msgstr "Вы уже в лобби."
+
+msgid "lobby.full"
+msgstr "Лобби заполнено. Запустите игру командой /startgame."
+
+msgid "lobby.missing"
+msgstr "В этой группе нет лобби. Создайте его командой /newgame."
+
+msgid "lobby.started"
+msgstr "Игра уже началась."
+
+msgid "lobby.need_players"
+msgstr "Для запуска в лобби должно быть 5-10 игроков."
+
+msgid "lobby.start_forbidden"
+msgstr "Запустить игру может только создатель лобби или администратор группы."
+
+msgid "game.started"
+msgstr "Игра началась: игроков — {players}. Проверьте личные сообщения, чтобы узнать секретную роль."
+
+msgid "game.cancelled"
+msgstr "Игра отменена."
+
+msgid "game.role"
+msgstr "Ваша секретная роль — {role}. Ваша партия — {party}."
+
+msgid "game.fascists"
+msgstr "Ваши товарищи-фашисты: {names}. Гитлер — {blue}."
+
+msgid "game.blue_fascist"
+msgstr "Ваш товарищ-фашист — {name}."
+
+msgid "round.nominate"
+msgstr "Следующий кандидат в президенты — {president}. {president}, выберите канцлера в личном чате."
+
+msgid "round.choose_chancellor"
+msgstr "Выберите канцлера."
+
+msgid "round.nominated"
+msgstr "Президент {president} номинировал {chancellor}. Голосуйте в личном чате."
+
+msgid "vote.prompt"
+msgstr "Избрать {president} президентом, а {chancellor} канцлером?"
+
+msgid "vote.yes"
+msgstr "Да"
+
+msgid "vote.no"
+msgstr "Нет"
+
+msgid "vote.recorded"
+msgstr "Ваш голос учтён."
+
+msgid "vote.passed"
+msgstr "Голосование прошло."
+
+msgid "vote.failed"
+msgstr "Голосование не прошло."
+
+msgid "policy.discard"
+msgstr "Выберите закон, который нужно сбросить."
+
+msgid "policy.enact"
+msgstr "Выберите закон, который нужно принять."
+
+msgid "policy.veto"
+msgstr "Предложить вето"
+
+msgid "policy.enacted"
+msgstr "Принят {policy} закон."
+
+msgid "veto.prompt"
+msgstr "Канцлер предложил вето. Принять?"
+
+msgid "veto.accept"
+msgstr "Принять вето"
+
+msgid "veto.reject"
+msgstr "Отклонить вето"
+
+msgid "veto.accepted"
+msgstr "Вето принято."
+
+msgid "veto.rejected"
+msgstr "Вето отклонено."
+
+msgid "anarchy"
+msgstr "АНАРХИЯ! Принят верхний закон из колоды."
+
+msgid "action.peek"
+msgstr "Три верхних закона: {policies}"
+
+msgid "action.inspect"
+msgstr "Выберите игрока для проверки."
+
+msgid "action.execute"
+msgstr "Выберите игрока для казни."
+
+msgid "action.special"
+msgstr "Выберите следующего кандидата в президенты."
+
+msgid "action.inspected"
+msgstr "Партия игрока {name} — {party}."
+
+msgid "action.executed"
+msgstr "Президент {president} казнил игрока {name}."
+
+msgid "action.special_done"
+msgstr "Президент {president} выбрал {name} следующим кандидатом в президенты."
+
+msgid "game.over"
+msgstr "Игра окончена: победили {winner}.\n\n{roles}"
+
+msgid "board"
+msgstr "Либеральные законы: {liberal}/5\nФашистские законы: {fascist}/6\nНеудачные выборы: {failed}/3\nПорядок президентов: {order}\nЗаконов осталось: {remaining}"
+
+msgid "roles"
+msgstr "{name}: {role}{dead}"
+
+msgid "dead"
+msgstr " (мёртв)"
+
+msgid "stats.votes"
+msgstr "Получено голосов: {count}/{total}."
+
+msgid "stats.missing"
+msgstr "Активного голосования нет."
+
+msgid "stats.reminder"
+msgstr "Пожалуйста, проголосуйте: {players}"
+
+msgid "language.choose"
+msgstr "Выберите язык:"
+
+msgid "language.saved"
+msgstr "Ваш язык: {language}."
+
+msgid "language.group_saved"
+msgstr "Язык группы: {language}."
+
+msgid "language.admin_only"
+msgstr "Только администраторы группы могут изменить язык группы."
+
+msgid "label.liberal"
+msgstr "Либерал"
+
+msgid "label.fascist"
+msgstr "Фашист"
+
+msgid "label.blue"
+msgstr "Гитлер"
+
+msgid "label.policy.liberal"
+msgstr "либеральный"
+
+msgid "label.policy.fascist"
+msgstr "фашистский"
