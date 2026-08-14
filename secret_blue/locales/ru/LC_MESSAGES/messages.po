@@ -44,6 +44,12 @@ msgstr "Проверить доступность"
 msgid "command.issue"
 msgstr "Написать разработчику"
 
+msgid "issue.usage"
+msgstr "Чтобы отправить обращение разработчику, напишите /issue и подробный текст обращения, например:\n<pre>/issue Прошу добавить возможность ...</pre>"
+
+msgid "issue.sent"
+msgstr "Ваше сообщение было отправлено разработчику"
+
 msgid "command.newgame"
 msgstr "Создать игру"
 

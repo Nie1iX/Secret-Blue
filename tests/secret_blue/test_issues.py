@@ -5,7 +5,8 @@ from aiogram.enums import ChatType
 from aiogram.filters.command import CommandObject
 from aiogram.types import User
 
-from secret_blue.issues import ISSUE_USAGE, create_issue_router, format_issue
+from secret_blue.issues import create_issue_router, format_issue
+from secret_blue.settings_store import SettingsStore
 
 
 class RecordingBot:
@@ -18,6 +19,7 @@ class RecordingBot:
 
 class RecordingMessage:
     def __init__(self, user: User) -> None:
+        self.chat = SimpleNamespace(type=ChatType.PRIVATE)
         self.from_user = user
         self.replies: list[tuple[str, str | None]] = []
 
@@ -33,6 +35,10 @@ def _handler(router, name: str):
     )
 
 
+def _issue_router(tmp_path):
+    return create_issue_router(123456789, SettingsStore(tmp_path / "bot.db"))
+
+
 def test_formats_issue_with_safe_username_and_blockquote():
     user = User(id=7, is_bot=False, first_name="Ada", username="ada")
 
@@ -42,9 +48,9 @@ def test_formats_issue_with_safe_username_and_blockquote():
     )
 
 
-def test_issue_handler_forwards_private_message_to_configured_chat():
-    router = create_issue_router(123456789)
-    user = User(id=7, is_bot=False, first_name="Ada", username="ada")
+def test_issue_handler_confirms_delivery_in_the_users_language(tmp_path):
+    router = _issue_router(tmp_path)
+    user = User(id=7, is_bot=False, first_name="Ada", username="ada", language_code="en")
     message = RecordingMessage(user)
     bot = RecordingBot()
 
@@ -64,19 +70,26 @@ def test_issue_handler_forwards_private_message_to_configured_chat():
             "HTML",
         )
     ]
+    assert message.replies == [("Your message has been sent to the developer.", None)]
 
 
-def test_issue_handler_explains_usage_without_text():
-    router = create_issue_router(123456789)
+def test_issue_handler_explains_usage_in_the_users_language(tmp_path):
+    router = _issue_router(tmp_path)
     message = RecordingMessage(User(id=7, is_bot=False, first_name="Ada"))
 
     asyncio.run(_handler(router, "issue")(message, CommandObject(command="issue"), RecordingBot()))
 
-    assert message.replies == [(ISSUE_USAGE, "HTML")]
+    assert message.replies == [
+        (
+            "To send a message to the developer, write /issue and a detailed message, "
+            "for example:\n<pre>/issue Please add the ability to ...</pre>",
+            "HTML",
+        )
+    ]
 
 
-def test_issue_handler_is_private_only():
-    router = create_issue_router(123456789)
+def test_issue_handler_is_private_only(tmp_path):
+    router = _issue_router(tmp_path)
     chat_type_filter = router.message.handlers[0].filters[1].callback
 
     assert chat_type_filter(SimpleNamespace(chat=SimpleNamespace(type=ChatType.PRIVATE)))

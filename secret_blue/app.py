@@ -86,7 +86,7 @@ def create_dispatcher(store: SettingsStore, issues_chat_id: int | None = None) -
     dispatcher = Dispatcher()
     dispatcher.include_router(create_router(store))
     if issues_chat_id is not None:
-        dispatcher.include_router(create_issue_router(issues_chat_id))
+        dispatcher.include_router(create_issue_router(issues_chat_id, store))
     dispatcher.include_router(
         create_game_router(
             GameStore(Random(), GamePersistence(store.database_path)),

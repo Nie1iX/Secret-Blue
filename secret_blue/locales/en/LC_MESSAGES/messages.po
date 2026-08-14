@@ -44,6 +44,12 @@ msgstr "Check availability"
 msgid "command.issue"
 msgstr "Contact developer"
 
+msgid "issue.usage"
+msgstr "To send a message to the developer, write /issue and a detailed message, for example:\n<pre>/issue Please add the ability to ...</pre>"
+
+msgid "issue.sent"
+msgstr "Your message has been sent to the developer."
+
 msgid "command.newgame"
 msgstr "Create game"
 
