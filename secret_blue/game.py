@@ -14,7 +14,7 @@ class Role(StrEnum):
 
     LIBERAL = "liberal"
     FASCIST = "fascist"
-    BLUE = "blue"
+    FASCIST_LEADER = "fascist_leader"
 
 
 class Policy(StrEnum):
@@ -63,8 +63,15 @@ class ActionResult:
 
 
 _ROLE_SETS: dict[int, tuple[Role, ...]] = {
-    5: (Role.LIBERAL, Role.LIBERAL, Role.LIBERAL, Role.FASCIST, Role.BLUE),
-    6: (Role.LIBERAL, Role.LIBERAL, Role.LIBERAL, Role.LIBERAL, Role.FASCIST, Role.BLUE),
+    5: (Role.LIBERAL, Role.LIBERAL, Role.LIBERAL, Role.FASCIST, Role.FASCIST_LEADER),
+    6: (
+        Role.LIBERAL,
+        Role.LIBERAL,
+        Role.LIBERAL,
+        Role.LIBERAL,
+        Role.FASCIST,
+        Role.FASCIST_LEADER,
+    ),
     7: (
         Role.LIBERAL,
         Role.LIBERAL,
@@ -72,7 +79,7 @@ _ROLE_SETS: dict[int, tuple[Role, ...]] = {
         Role.LIBERAL,
         Role.FASCIST,
         Role.FASCIST,
-        Role.BLUE,
+        Role.FASCIST_LEADER,
     ),
     8: (
         Role.LIBERAL,
@@ -82,7 +89,7 @@ _ROLE_SETS: dict[int, tuple[Role, ...]] = {
         Role.LIBERAL,
         Role.FASCIST,
         Role.FASCIST,
-        Role.BLUE,
+        Role.FASCIST_LEADER,
     ),
     9: (
         Role.LIBERAL,
@@ -93,7 +100,7 @@ _ROLE_SETS: dict[int, tuple[Role, ...]] = {
         Role.FASCIST,
         Role.FASCIST,
         Role.FASCIST,
-        Role.BLUE,
+        Role.FASCIST_LEADER,
     ),
     10: (
         Role.LIBERAL,
@@ -105,7 +112,7 @@ _ROLE_SETS: dict[int, tuple[Role, ...]] = {
         Role.FASCIST,
         Role.FASCIST,
         Role.FASCIST,
-        Role.BLUE,
+        Role.FASCIST_LEADER,
     ),
 }
 
@@ -264,7 +271,10 @@ class Match:
         self.chancellor_id = self.nominated_chancellor_id
         self.nominated_chancellor_id = None
         self.failed_elections = 0
-        if self.fascist_policies >= 3 and self.players[self.chancellor_id].role is Role.BLUE:
+        if (
+            self.fascist_policies >= 3
+            and self.players[self.chancellor_id].role is Role.FASCIST_LEADER
+        ):
             self.winner_party = Role.FASCIST
             self.phase = Phase.FINISHED
             return
@@ -369,7 +379,7 @@ class Match:
         self.turn_order.remove(target_id)
         if removed_index <= self.president_index:
             self.president_index -= 1
-        if player.role is Role.BLUE:
+        if player.role is Role.FASCIST_LEADER:
             self.winner_party = Role.LIBERAL
             self.phase = Phase.FINISHED
             return ActionResult(target_id=target_id)

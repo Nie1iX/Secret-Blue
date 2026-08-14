@@ -126,9 +126,9 @@ msgid "game.role"
 msgstr "Ваша секретная роль — {role}. Ваша партия — {party}."
 
 msgid "game.fascists"
-msgstr "Ваши товарищи-фашисты: {names}. Гитлер — {blue}."
+msgstr "Ваши товарищи-фашисты: {names}. Лидер фашистов — {leader}."
 
-msgid "game.blue_fascist"
+msgid "game.leader_fascist"
 msgstr "Ваш товарищ-фашист — {name}."
 
 msgid "round.nominate"
@@ -257,8 +257,8 @@ msgstr "Либерал"
 msgid "label.fascist"
 msgstr "Фашист"
 
-msgid "label.blue"
-msgstr "Гитлер"
+msgid "label.fascist_leader"
+msgstr "Лидер фашистов"
 
 msgid "label.policy.liberal"
 msgstr "либеральный"

@@ -3,6 +3,7 @@ from types import SimpleNamespace
 
 from aiogram.utils.i18n import I18n
 
+from secret_blue.game import Role
 from secret_blue.i18n import LocaleMiddleware, Translator
 from secret_blue.settings_store import SettingsStore
 
@@ -28,6 +29,12 @@ def test_translates_role_and_policy_labels_from_the_gettext_catalogue():
 
     assert translator.text("label.fascist") == "Фашист"
     assert translator.text("label.policy.liberal") == "либеральный"
+
+
+def test_localizes_the_fascist_leader_role_with_its_descriptive_saved_value():
+    assert Role.FASCIST_LEADER.value == "fascist_leader"
+    assert Translator("en").text("label.fascist_leader") == "Fascist Leader"
+    assert Translator("ru").text("label.fascist_leader") == "Лидер фашистов"
 
 
 def test_locale_middleware_uses_saved_group_language_before_user_language(tmp_path):

@@ -41,9 +41,7 @@ START_GAME_COMMANDS = ("start_game", "startgame")
 def profile_back_keyboard(translator: Translator) -> InlineKeyboardMarkup:
     """Build the common navigation control for private profile screens."""
     builder = InlineKeyboardBuilder()
-    builder.button(
-        text=translator.text("home.back"), callback_data=HomeCallback(operation="back")
-    )
+    builder.button(text=translator.text("home.back"), callback_data=HomeCallback(operation="back"))
     return builder.as_markup()
 
 
@@ -1046,7 +1044,9 @@ async def _complete_vote_status(
 
 async def _inform_roles(bot: Bot, settings: SettingsStore, match: Match) -> None:
     fascists = [player for player in match.players.values() if player.role is Role.FASCIST]
-    blue = next(player for player in match.players.values() if player.role is Role.BLUE)
+    fascist_leader = next(
+        player for player in match.players.values() if player.role is Role.FASCIST_LEADER
+    )
     for player in match.players.values():
         if is_development_player(player.user_id):
             continue
@@ -1064,11 +1064,12 @@ async def _inform_roles(bot: Bot, settings: SettingsStore, match: Match) -> None
                 fascist.name for fascist in fascists if fascist.user_id != player.user_id
             )
             await bot.send_message(
-                player.user_id, translator.text("game.fascists", names=names or "-", blue=blue.name)
+                player.user_id,
+                translator.text("game.fascists", names=names or "-", leader=fascist_leader.name),
             )
-        elif player.role is Role.BLUE and len(match.players) <= 6:
+        elif player.role is Role.FASCIST_LEADER and len(match.players) <= 6:
             await bot.send_message(
-                player.user_id, translator.text("game.blue_fascist", name=fascists[0].name)
+                player.user_id, translator.text("game.leader_fascist", name=fascists[0].name)
             )
 
 

@@ -13,8 +13,8 @@ def test_match_assigns_the_original_five_player_role_distribution():
     match = Match.from_lobby(lobby, Random(7))
 
     assert sorted(player.role for player in match.players.values()) == [
-        Role.BLUE,
         Role.FASCIST,
+        Role.FASCIST_LEADER,
         Role.LIBERAL,
         Role.LIBERAL,
         Role.LIBERAL,
@@ -79,29 +79,33 @@ def test_chancellor_can_request_and_president_can_accept_veto():
     assert match.phase is Phase.NOMINATE_CHANCELLOR
 
 
-def test_executing_blue_ends_the_match_for_liberals():
+def test_executing_fascist_leader_ends_the_match_for_liberals():
     match, president_id, _ = _elected_match()
-    blue_id = next(user_id for user_id, player in match.players.items() if player.role is Role.BLUE)
-    if blue_id == president_id:
-        president_id = next(user_id for user_id in match.players if user_id != blue_id)
+    fascist_leader_id = next(
+        user_id for user_id, player in match.players.items() if player.role is Role.FASCIST_LEADER
+    )
+    if fascist_leader_id == president_id:
+        president_id = next(user_id for user_id in match.players if user_id != fascist_leader_id)
         match.president_id = president_id
     match.pending_action = Action.EXECUTE
     match.phase = Phase.EXECUTIVE_ACTION
 
-    match.perform_action(president_id, blue_id)
+    match.perform_action(president_id, fascist_leader_id)
 
     assert match.winner_party is Role.LIBERAL
     assert match.phase is Phase.FINISHED
 
 
-def test_electing_blue_after_three_fascist_policies_ends_the_match_for_fascists():
+def test_electing_fascist_leader_after_three_policies_ends_the_match_for_fascists():
     match, president_id, _ = _elected_match()
-    blue_id = next(user_id for user_id, player in match.players.items() if player.role is Role.BLUE)
+    fascist_leader_id = next(
+        user_id for user_id, player in match.players.items() if player.role is Role.FASCIST_LEADER
+    )
     match = Match.from_lobby(_lobby(), Random(7))
     match.fascist_policies = 3
     president_id = match.president_id
-    assert president_id is not None and president_id != blue_id
-    match.nominate_chancellor(president_id, blue_id)
+    assert president_id is not None and president_id != fascist_leader_id
+    match.nominate_chancellor(president_id, fascist_leader_id)
     for user_id in match.players:
         match.vote(user_id, approve=True)
 

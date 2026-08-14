@@ -126,9 +126,9 @@ msgid "game.role"
 msgstr "Your secret role is {role}. Your party is {party}."
 
 msgid "game.fascists"
-msgstr "Your fellow fascists: {names}. Blue is {blue}."
+msgstr "Your fellow fascists: {names}. The Fascist Leader is {leader}."
 
-msgid "game.blue_fascist"
+msgid "game.leader_fascist"
 msgstr "Your fellow fascist is {name}."
 
 msgid "round.nominate"
@@ -257,8 +257,8 @@ msgstr "Liberal"
 msgid "label.fascist"
 msgstr "Fascist"
 
-msgid "label.blue"
-msgstr "Blue"
+msgid "label.fascist_leader"
+msgstr "Fascist Leader"
 
 msgid "label.policy.liberal"
 msgstr "liberal"
