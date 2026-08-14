@@ -1,8 +1,9 @@
 services:
   bot:
-    build: .
+    image: ${IMAGE:-ghcr.io/nie1ix/secret-blue:latest}
+    env_file:
+      - .env
     environment:
-      BOT_TOKEN: ${BOT_TOKEN:?Set BOT_TOKEN in .env}
       DATABASE_PATH: /data/secret_blue.db
     restart: unless-stopped
     volumes:
