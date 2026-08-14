@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from enum import Enum, auto
 from random import Random
 
-from secret_blue.domain import JoinResult, Lobby, Player, StartResult
+from secret_blue.domain import JoinResult, LeaveResult, Lobby, Player, StartResult
 from secret_blue.game import Match
 from secret_blue.game_persistence import GamePersistence
 
@@ -50,10 +50,37 @@ class GameStore:
         lobby = self.lobby(chat_id)
         if lobby is None:
             return JoinResult.MISSING
+        active = self.active_game_for_player(player.user_id)
+        if active is not None and active.chat_id != chat_id:
+            return JoinResult.IN_OTHER_GAME
         result = lobby.join(player)
         if result is JoinResult.JOINED:
             self._save_lobby(chat_id)
         return result
+
+    def leave(self, chat_id: int, user_id: int) -> LeaveResult:
+        """Remove one user from a pending lobby."""
+        lobby = self.lobby(chat_id)
+        if lobby is None:
+            return LeaveResult.STARTED if self.match(chat_id) is not None else LeaveResult.MISSING
+        result = lobby.leave(user_id)
+        if result is LeaveResult.LEFT:
+            self._save_lobby(chat_id)
+        return result
+
+    def active_game_for_player(self, user_id: int) -> Lobby | Match | None:
+        """Return the lobby or match containing a player."""
+        for lobby in self._lobbies.values():
+            if user_id in lobby.players:
+                return lobby
+        for match in self._matches.values():
+            if user_id in match.players:
+                return match
+        return None
+
+    def matches(self) -> list[Match]:
+        """Return active matches for timeout processing."""
+        return list(self._matches.values())
 
     def start(self, chat_id: int, actor_id: int, is_admin: bool) -> StartResult:
         """Start a valid authorized lobby."""

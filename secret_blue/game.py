@@ -1,14 +1,15 @@
 """Rules engine for one Secret Blue match."""
 
 from dataclasses import dataclass, field
-from enum import Enum, auto
+from datetime import UTC, datetime
+from enum import Enum, StrEnum, auto
 from random import Random
 from uuid import uuid4
 
 from secret_blue.domain import Lobby
 
 
-class Role(str, Enum):
+class Role(StrEnum):
     """Secret player roles."""
 
     LIBERAL = "liberal"
@@ -16,7 +17,7 @@ class Role(str, Enum):
     BLUE = "blue"
 
 
-class Policy(str, Enum):
+class Policy(StrEnum):
     """Policies in the draw pile."""
 
     LIBERAL = "liberal"
@@ -64,8 +65,25 @@ class ActionResult:
 _ROLE_SETS: dict[int, tuple[Role, ...]] = {
     5: (Role.LIBERAL, Role.LIBERAL, Role.LIBERAL, Role.FASCIST, Role.BLUE),
     6: (Role.LIBERAL, Role.LIBERAL, Role.LIBERAL, Role.LIBERAL, Role.FASCIST, Role.BLUE),
-    7: (Role.LIBERAL, Role.LIBERAL, Role.LIBERAL, Role.LIBERAL, Role.FASCIST, Role.FASCIST, Role.BLUE),
-    8: (Role.LIBERAL, Role.LIBERAL, Role.LIBERAL, Role.LIBERAL, Role.LIBERAL, Role.FASCIST, Role.FASCIST, Role.BLUE),
+    7: (
+        Role.LIBERAL,
+        Role.LIBERAL,
+        Role.LIBERAL,
+        Role.LIBERAL,
+        Role.FASCIST,
+        Role.FASCIST,
+        Role.BLUE,
+    ),
+    8: (
+        Role.LIBERAL,
+        Role.LIBERAL,
+        Role.LIBERAL,
+        Role.LIBERAL,
+        Role.LIBERAL,
+        Role.FASCIST,
+        Role.FASCIST,
+        Role.BLUE,
+    ),
     9: (
         Role.LIBERAL,
         Role.LIBERAL,
@@ -96,8 +114,22 @@ _FASCIST_ACTIONS: dict[int, tuple[Action | None, ...]] = {
     6: (None, None, Action.PEEK, Action.EXECUTE, Action.EXECUTE, None),
     7: (None, Action.INSPECT, Action.SPECIAL_ELECTION, Action.EXECUTE, Action.EXECUTE, None),
     8: (None, Action.INSPECT, Action.SPECIAL_ELECTION, Action.EXECUTE, Action.EXECUTE, None),
-    9: (Action.INSPECT, Action.INSPECT, Action.SPECIAL_ELECTION, Action.EXECUTE, Action.EXECUTE, None),
-    10: (Action.INSPECT, Action.INSPECT, Action.SPECIAL_ELECTION, Action.EXECUTE, Action.EXECUTE, None),
+    9: (
+        Action.INSPECT,
+        Action.INSPECT,
+        Action.SPECIAL_ELECTION,
+        Action.EXECUTE,
+        Action.EXECUTE,
+        None,
+    ),
+    10: (
+        Action.INSPECT,
+        Action.INSPECT,
+        Action.SPECIAL_ELECTION,
+        Action.EXECUTE,
+        Action.EXECUTE,
+        None,
+    ),
 }
 
 
@@ -108,6 +140,7 @@ class GamePlayer:
     user_id: int
     name: str
     role: Role
+    language_code: str | None = None
     alive: bool = True
 
     @property
@@ -142,6 +175,11 @@ class Match:
     previous_chancellor_id: int | None = None
     pending_action: Action | None = None
     winner_party: Role | None = None
+    round_number: int = 1
+    turn_started_at: datetime | None = None
+    timeout_reminder_sent: bool = False
+    prompt_message_ids: dict[int, int] = field(default_factory=dict)
+    prompt_texts: dict[int, str] = field(default_factory=dict)
 
     @classmethod
     def from_lobby(cls, lobby: Lobby, random: Random) -> "Match":
@@ -149,7 +187,12 @@ class Match:
         roles = list(_ROLE_SETS[len(lobby.players)])
         random.shuffle(roles)
         players = {
-            user_id: GamePlayer(user_id=user_id, name=player.name, role=roles.pop())
+            user_id: GamePlayer(
+                user_id=user_id,
+                name=player.name,
+                role=roles.pop(),
+                language_code=player.language_code,
+            )
             for user_id, player in lobby.players.items()
         }
         turn_order = list(players)
@@ -305,7 +348,11 @@ class Match:
             self._ensure_policy_count(3)
             self._next_round()
             return ActionResult(policies=tuple(self.policy_deck[-3:][::-1]))
-        if target_id is None or target_id not in self.alive_player_ids or target_id == self.president_id:
+        if (
+            target_id is None
+            or target_id not in self.alive_player_ids
+            or target_id == self.president_id
+        ):
             raise ValueError("The selected player is not eligible")
         if action is Action.INSPECT:
             party = self.players[target_id].party
@@ -342,7 +389,11 @@ class Match:
             self.winner_party = Role.FASCIST
             self.phase = Phase.FINISHED
             return
-        action = _FASCIST_ACTIONS[len(self.players)][self.fascist_policies - 1] if trigger_action else None
+        action = (
+            _FASCIST_ACTIONS[len(self.players)][self.fascist_policies - 1]
+            if trigger_action
+            else None
+        )
         if action is None:
             self._next_round()
             return
@@ -369,6 +420,14 @@ class Match:
         self.president_index = (self.president_index + 1) % len(self.turn_order)
         self.president_id = self.turn_order[self.president_index]
 
+    def begin_turn(self, now: datetime | None = None) -> None:
+        """Start timing the current user-facing action."""
+        self.turn_started_at = now or datetime.now(UTC)
+        self.timeout_reminder_sent = False
+        self.prompt_message_ids = {}
+        self.prompt_texts = {}
+
     def _next_round(self) -> None:
         self._advance_president()
+        self.round_number += 1
         self.phase = Phase.NOMINATE_CHANCELLOR

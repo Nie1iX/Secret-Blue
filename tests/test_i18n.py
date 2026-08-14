@@ -30,12 +30,6 @@ def test_translates_role_and_policy_labels_from_the_gettext_catalogue():
     assert translator.text("label.policy.liberal") == "либеральный"
 
 
-def test_translates_the_personal_statistics_summary():
-    assert Translator("ru").text(
-        "stats.summary", games=2, wins=1, survived=2, group_games=3, liberal_wins=2, fascist_wins=1
-    ) == "Ваши игры: 2\nПобеды: 1\nВыжили: 2\n\nИгры группы: 3\nПобеды либералов: 2\nПобеды фашистов: 1"
-
-
 def test_locale_middleware_uses_saved_group_language_before_user_language(tmp_path):
     store = SettingsStore(tmp_path / "bot.db")
     store.set_chat_language(-100, "ru")

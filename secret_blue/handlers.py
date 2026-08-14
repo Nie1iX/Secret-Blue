@@ -11,7 +11,8 @@ from secret_blue.i18n import DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES, Translator
 from secret_blue.settings_store import SettingsStore
 
 
-LANGUAGE_LABELS = {"en": "English", "ru": "Русский"}
+LANGUAGE_LABELS = {"en": "🇬🇧 English", "ru": "🇷🇺 Русский"}
+PRIVATE_LANGUAGE_COMMANDS = ("settings", "language")
 
 
 class LanguageSelection(CallbackData, prefix="lang"):
@@ -34,13 +35,15 @@ def create_router(store: SettingsStore) -> Router:
     """Create handlers that persist personal and group language choices."""
     router = Router(name="language")
 
-    @router.message(Command("language"), F.chat.type == ChatType.PRIVATE)
+    @router.message(Command(*PRIVATE_LANGUAGE_COMMANDS), F.chat.type == ChatType.PRIVATE)
     async def choose_user_language(message: Message) -> None:
         user = message.from_user
         if user is None:
             return
         language = store.user_language(user.id) or user.language_code or DEFAULT_LANGUAGE
-        await message.answer(Translator(language).text("language.choose"), reply_markup=language_keyboard("user"))
+        await message.answer(
+            Translator(language).text("language.choose"), reply_markup=language_keyboard("user")
+        )
 
     @router.callback_query(LanguageSelection.filter(F.scope == "user"))
     async def set_user_language(
@@ -62,11 +65,15 @@ def create_router(store: SettingsStore) -> Router:
         user = message.from_user
         if user is None or message.chat.type not in {ChatType.GROUP, ChatType.SUPERGROUP}:
             return
-        translator = Translator(store.chat_language(message.chat.id) or user.language_code or DEFAULT_LANGUAGE)
+        translator = Translator(
+            store.chat_language(message.chat.id) or user.language_code or DEFAULT_LANGUAGE
+        )
         if not await _is_group_admin(bot, message.chat.id, user.id):
             await message.answer(translator.text("language.admin_only"))
             return
-        await message.answer(translator.text("language.choose"), reply_markup=language_keyboard("chat"))
+        await message.answer(
+            translator.text("language.choose"), reply_markup=language_keyboard("chat")
+        )
 
     @router.callback_query(LanguageSelection.filter(F.scope == "chat"))
     async def set_group_language(
@@ -85,7 +92,9 @@ def create_router(store: SettingsStore) -> Router:
         await callback.answer()
         await bot.send_message(
             message.chat.id,
-            translator.text("language.group_saved", language=LANGUAGE_LABELS[callback_data.language]),
+            translator.text(
+                "language.group_saved", language=LANGUAGE_LABELS[callback_data.language]
+            ),
         )
 
     return router

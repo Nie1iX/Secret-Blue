@@ -5,6 +5,7 @@ description = "Telegram bot for Secret Blue"
 requires-python = ">=3.12"
 dependencies = [
     "aiogram[i18n]>=3,<4",
+    "aiohttp-socks>=0.11.0",
 ]
 
 [dependency-groups]
@@ -12,13 +13,64 @@ dev = [
     "mypy>=1.13",
     "pytest>=8",
     "ruff>=0.8",
+    "watchfiles>=1.2.0",
 ]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
 
 [tool.ruff]
+line-length = 100
 target-version = "py312"
+preview = true
+exclude = [
+    ".git",
+    ".ruff_cache",
+    ".venv",
+    "venv",
+    "__pycache__",
+]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
+skip-magic-trailing-comma = false
+
+# Включаем автоматические исправления для ruff
+[tool.ruff.lint]
+select = ["E", "F", "B", "I", "UP", "RET"]
+extend-select = [
+    "RUF100",
+    "PLR1702",
+    "C4",
+    "TC004",
+    "TC005",
+]
+ignore = [
+    "E266",
+    "RET504",
+    "RET505",
+    "RET507",
+    "RET508",
+    "UP035",
+    "UP034",
+    "UP037",
+    "UP041",
+]
+
+fixable = ["ALL"]  # Автоматически исправлять ошибки, где это возможно
+unfixable = []
+
+[tool.ruff.lint.isort]
+known-first-party = ["secret_blue"]
+combine-as-imports = true
+lines-after-imports = 2
+
+[tool.ruff.lint.pylint]
+max-nested-blocks = 4
 
 [tool.mypy]
 strict = true
+files = ["secret_blue/"]
+exclude = ["tests/", "logs/"]

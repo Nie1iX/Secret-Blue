@@ -16,6 +16,17 @@ class JoinResult(Enum):
     FULL = auto()
     STARTED = auto()
     MISSING = auto()
+    IN_OTHER_GAME = auto()
+
+
+class LeaveResult(Enum):
+    """Possible outcomes of leaving a pending lobby."""
+
+    LEFT = auto()
+    CREATOR = auto()
+    NOT_JOINED = auto()
+    STARTED = auto()
+    MISSING = auto()
 
 
 class StartResult(Enum):
@@ -33,6 +44,7 @@ class Player:
 
     user_id: int
     name: str
+    language_code: str | None = None
 
 
 @dataclass
@@ -43,6 +55,7 @@ class Lobby:
     initiator_id: int
     players: dict[int, Player] = field(default_factory=dict)
     started: bool = False
+    message_id: int | None = None
 
     @property
     def can_start(self) -> bool:
@@ -68,3 +81,14 @@ class Lobby:
             return StartResult.TOO_FEW_PLAYERS
         self.started = True
         return StartResult.STARTED
+
+    def leave(self, actor_id: int) -> LeaveResult:
+        """Remove a non-creator before the match starts."""
+        if self.started:
+            return LeaveResult.STARTED
+        if actor_id == self.initiator_id:
+            return LeaveResult.CREATOR
+        if actor_id not in self.players:
+            return LeaveResult.NOT_JOINED
+        del self.players[actor_id]
+        return LeaveResult.LEFT

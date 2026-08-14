@@ -8,8 +8,11 @@ msgstr ""
 msgid "start.description"
 msgstr "«Тайный Гитлер» — игра на социальную дедукцию для 5-10 игроков. Добавьте бота в группу и используйте /newgame."
 
-msgid "help.commands"
-msgstr "Команды: /newgame, /join, /startgame, /cancelgame, /board, /votes, /calltovote, /language, /grouplanguage."
+msgid "help.private"
+msgstr "Используйте /settings, чтобы выбрать язык. Добавьте бота в группу, чтобы начать игру."
+
+msgid "help.group"
+msgstr "Команды: /newgame, /join, /start_game, /cancelgame, /board, /votes, /stats, /calltovote, /grouplanguage."
 
 msgid "rules.link"
 msgstr "Официальные правила: https://www.secrethitler.com/"
@@ -19,6 +22,57 @@ msgstr "Символы на доске: 🔮 просмотр законов, �
 
 msgid "ping"
 msgstr "pong"
+
+msgid "command.start"
+msgstr "Приветствие"
+
+msgid "command.settings"
+msgstr "Настройки"
+
+msgid "command.help"
+msgstr "Помощь"
+
+msgid "command.rules"
+msgstr "Правила"
+
+msgid "command.symbols"
+msgstr "Символы поля"
+
+msgid "command.ping"
+msgstr "Проверить доступность"
+
+msgid "command.issue"
+msgstr "Написать разработчику"
+
+msgid "command.newgame"
+msgstr "Создать игру"
+
+msgid "command.join"
+msgstr "Присоединиться"
+
+msgid "command.leave"
+msgstr "Выйти из лобби"
+
+msgid "command.start_game"
+msgstr "Начать игру"
+
+msgid "command.cancelgame"
+msgstr "Отменить игру"
+
+msgid "command.board"
+msgstr "Игровое поле"
+
+msgid "command.votes"
+msgstr "Статус голосования"
+
+msgid "command.stats"
+msgstr "Статистика"
+
+msgid "command.calltovote"
+msgstr "Напомнить игрокам"
+
+msgid "command.grouplanguage"
+msgstr "Язык группы"
 
 msgid "error.unavailable"
 msgstr "Это действие больше недоступно."
@@ -35,6 +89,12 @@ msgstr "В этой группе уже есть лобби или активн�
 msgid "lobby.created"
 msgstr "Новая игра создана!"
 
+msgid "lobby.panel.exists"
+msgstr "В этой группе уже есть лобби или активная игра.\n\nИгроки ({count}/{total}): {players}"
+
+msgid "lobby.panel.created"
+msgstr "Новая игра создана!\n\nИгроки ({count}/{total}): {players}"
+
 msgid "lobby.joined"
 msgstr "{name} присоединился к лобби."
 
@@ -42,7 +102,7 @@ msgid "lobby.already_joined"
 msgstr "Вы уже в лобби."
 
 msgid "lobby.full"
-msgstr "Лобби заполнено. Запустите игру командой /startgame."
+msgstr "Лобби заполнено. Запустите игру командой /start_game."
 
 msgid "lobby.missing"
 msgstr "В этой группе нет лобби. Создайте его командой /newgame."
@@ -199,3 +259,102 @@ msgstr "либеральный"
 
 msgid "label.policy.fascist"
 msgstr "фашистский"
+
+msgid "menu.create"
+msgstr "Создать игру"
+
+msgid "menu.settings"
+msgstr "⚙️ Настройки группы"
+
+msgid "menu.join"
+msgstr "Присоединиться"
+
+msgid "menu.start"
+msgstr "Начать игру"
+
+msgid "menu.cancel"
+msgstr "Отменить игру"
+
+msgid "menu.minutes"
+msgstr "мин"
+
+msgid "home.create"
+msgstr "🎲 Добавить игру в свой чат"
+
+msgid "home.rules"
+msgstr "📜 Правила"
+
+msgid "home.symbols"
+msgstr "🧩 Символы поля"
+
+msgid "home.language"
+msgstr "🌐 Язык"
+
+msgid "home.stats"
+msgstr "📊 Статистика"
+
+msgid "home.leave"
+msgstr "Выйти из лобби"
+
+msgid "home.empty"
+msgstr "Привет, {name}!\n\nДобавь бота в группу, чтобы начать игру."
+
+msgid "home.lobby"
+msgstr "Привет, {name}!\n\nТы в лобби «{group_name}» — {count}/{total} игроков."
+
+msgid "home.game"
+msgstr "Привет, {name}!\n\nТы играешь в «{group_name}» — {count} игроков."
+
+msgid "lobby.joined_private"
+msgstr "Ты присоединился к игре в «{group_name}»."
+
+msgid "lobby.other_game"
+msgstr "Ты уже участвуешь в другой игре."
+
+msgid "lobby.left"
+msgstr "Вы вышли из лобби."
+
+msgid "lobby.leave_creator"
+msgstr "Создатель не может выйти из лобби. Вместо этого отмените лобби."
+
+msgid "lobby.not_joined"
+msgstr "Вы не состоите в этом лобби."
+
+msgid "lobby.leave_unavailable"
+msgstr "Выйти можно только до начала игры."
+
+msgid "settings.admin_only"
+msgstr "Изменять настройки группы могут только её администраторы."
+
+msgid "settings.group"
+msgstr "Настройки группы\n\nЯзык: {language}\nТаймаут хода: {minutes} мин."
+
+msgid "stats.private"
+msgstr "Ваши игры: {games}\nПобеды: {wins}\nВыжили: {survived}"
+
+msgid "status.header"
+msgstr "🏛 Раунд {round}\nПрезидент: {president}\nЗаконы: 🔵 {liberal}/5 · 🔴 {fascist}/6\nТрек выборов: {failed}/3"
+
+msgid "timer.reminder"
+msgstr "Время почти вышло: {players}"
+
+msgid "timeout.nomination"
+msgstr "Время номинации истекло. Выбран первый доступный кандидат."
+
+msgid "timeout.vote"
+msgstr "Время голосования истекло. Неотданные голоса засчитаны как «против»."
+
+msgid "timeout.president_discard"
+msgstr "Время президента истекло. Сброшен первый показанный закон."
+
+msgid "timeout.chancellor_enact"
+msgstr "Время канцлера истекло. Принят первый показанный закон."
+
+msgid "timeout.veto"
+msgstr "Время решения по вето истекло. Вето отклонено."
+
+msgid "timeout.executive_reminder"
+msgstr "Исполнительное действие всё ещё требует решения президента; бот не выбирает цель автоматически."
+
+msgid "dev.actions"
+msgstr "🤖 Действия dev-игроков\n\n{actions}"

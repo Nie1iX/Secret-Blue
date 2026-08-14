@@ -10,6 +10,7 @@ from aiogram.enums import ChatType
 from aiogram.types import TelegramObject
 from aiogram.utils.i18n import I18n, I18nMiddleware
 
+
 if TYPE_CHECKING:
     from secret_blue.settings_store import SettingsStore
 

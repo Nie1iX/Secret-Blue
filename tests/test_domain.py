@@ -1,4 +1,4 @@
-from secret_blue.domain import JoinResult, Lobby, Player, StartResult
+from secret_blue.domain import JoinResult, LeaveResult, Lobby, Player, StartResult
 
 
 def test_lobby_accepts_between_five_and_ten_unique_players():
@@ -22,3 +22,13 @@ def test_only_initiator_or_admin_can_start_a_lobby():
     assert lobby.start(actor_id=2, is_admin=False) is StartResult.UNAUTHORIZED
     assert lobby.start(actor_id=2, is_admin=True) is StartResult.STARTED
     assert lobby.started
+
+
+def test_lobby_allows_members_but_not_creator_to_leave():
+    lobby = Lobby(chat_id=-1, initiator_id=1)
+    lobby.join(Player(1, "Owner"))
+    lobby.join(Player(2, "Ada"))
+
+    assert lobby.leave(1) is LeaveResult.CREATOR
+    assert lobby.leave(2) is LeaveResult.LEFT
+    assert lobby.leave(2) is LeaveResult.NOT_JOINED

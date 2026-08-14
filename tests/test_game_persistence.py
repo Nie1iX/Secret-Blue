@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from random import Random
 
 from secret_blue.domain import JoinResult, Player, StartResult
@@ -27,6 +28,21 @@ def test_restores_a_pending_lobby_after_a_process_restart(tmp_path):
     assert restored is not None
     assert restored.initiator_id == 1
     assert restored.players == {1: Player(1, "Ada")}
+
+
+def test_restores_lobby_panel_message_id(tmp_path):
+    database_path = tmp_path / "bot.db"
+    store = GameStore(Random(7), GamePersistence(database_path))
+    store.create_lobby(-1, 1)
+    lobby = store.lobby(-1)
+    assert lobby is not None
+    lobby.message_id = 42
+    store.save(-1)
+
+    restored = GameStore(Random(99), GamePersistence(database_path)).lobby(-1)
+
+    assert restored is not None
+    assert restored.message_id == 42
 
 
 def test_restores_active_match_after_a_process_restart(tmp_path):
@@ -62,3 +78,19 @@ def test_restores_a_snapshot_saved_after_a_match_transition(tmp_path):
     assert restored.phase is Phase.VOTE
     assert restored.nominated_chancellor_id == candidate
     assert restored.votes == {}
+
+
+def test_restores_match_turn_timing_and_prompt_ids(tmp_path):
+    database_path = tmp_path / "bot.db"
+    store = _started_store(database_path)
+    match = store.match(-1)
+    assert match is not None
+    match.begin_turn(datetime(2026, 8, 13, tzinfo=UTC))
+    match.prompt_message_ids = {match.president_id: 99}  # type: ignore[dict-item]
+    store.save(-1)
+
+    restored = GameStore(Random(99), GamePersistence(database_path)).match(-1)
+
+    assert restored is not None
+    assert restored.turn_started_at == datetime(2026, 8, 13, tzinfo=UTC)
+    assert restored.prompt_message_ids == {restored.president_id: 99}

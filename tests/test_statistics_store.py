@@ -13,8 +13,12 @@ def test_records_one_finished_match_and_returns_group_and_player_totals(tmp_path
     assert store.record(match) is True
     assert store.record(match) is False
 
-    assert store.player_statistics(match.chat_id, winner.user_id) == PlayerStatistics(games=1, wins=1, survived=1)
-    assert store.chat_statistics(match.chat_id) == ChatStatistics(games=1, liberal_wins=1, fascist_wins=0)
+    assert store.player_statistics(match.chat_id, winner.user_id) == PlayerStatistics(
+        games=1, wins=1, survived=1
+    )
+    assert store.chat_statistics(match.chat_id) == ChatStatistics(
+        games=1, liberal_wins=1, fascist_wins=0
+    )
 
 
 def _finished_match() -> Match:

@@ -8,8 +8,11 @@ msgstr ""
 msgid "start.description"
 msgstr "Secret Blue is a social deduction game for 5-10 players. Add the bot to a group and use /newgame to begin."
 
-msgid "help.commands"
-msgstr "Commands: /newgame, /join, /startgame, /cancelgame, /board, /votes, /calltovote, /language, /grouplanguage."
+msgid "help.private"
+msgstr "Use /settings to choose your language. Add the bot to a group to play."
+
+msgid "help.group"
+msgstr "Commands: /newgame, /join, /start_game, /cancelgame, /board, /votes, /stats, /calltovote, /grouplanguage."
 
 msgid "rules.link"
 msgstr "Official rules: https://www.secrethitler.com/"
@@ -19,6 +22,57 @@ msgstr "Board symbols: 🔮 policy peek, 🔎 investigation, 🗡 execution, �
 
 msgid "ping"
 msgstr "pong"
+
+msgid "command.start"
+msgstr "Welcome"
+
+msgid "command.settings"
+msgstr "Settings"
+
+msgid "command.help"
+msgstr "Help"
+
+msgid "command.rules"
+msgstr "Rules"
+
+msgid "command.symbols"
+msgstr "Board symbols"
+
+msgid "command.ping"
+msgstr "Check availability"
+
+msgid "command.issue"
+msgstr "Contact developer"
+
+msgid "command.newgame"
+msgstr "Create game"
+
+msgid "command.join"
+msgstr "Join game"
+
+msgid "command.leave"
+msgstr "Leave lobby"
+
+msgid "command.start_game"
+msgstr "Start game"
+
+msgid "command.cancelgame"
+msgstr "Cancel game"
+
+msgid "command.board"
+msgstr "Game board"
+
+msgid "command.votes"
+msgstr "Vote status"
+
+msgid "command.stats"
+msgstr "Statistics"
+
+msgid "command.calltovote"
+msgstr "Remind players"
+
+msgid "command.grouplanguage"
+msgstr "Group language"
 
 msgid "error.unavailable"
 msgstr "This action is no longer available."
@@ -35,6 +89,12 @@ msgstr "A lobby or game already exists in this group."
 msgid "lobby.created"
 msgstr "New game created!"
 
+msgid "lobby.panel.exists"
+msgstr "A lobby or game already exists in this group.\n\nPlayers ({count}/{total}): {players}"
+
+msgid "lobby.panel.created"
+msgstr "New game created!\n\nPlayers ({count}/{total}): {players}"
+
 msgid "lobby.joined"
 msgstr "{name} joined the lobby."
 
@@ -42,7 +102,7 @@ msgid "lobby.already_joined"
 msgstr "You are already in the lobby."
 
 msgid "lobby.full"
-msgstr "The lobby is full. Start the game with /startgame."
+msgstr "The lobby is full. Start the game with /start_game."
 
 msgid "lobby.missing"
 msgstr "There is no lobby in this group. Create one with /newgame."
@@ -199,3 +259,102 @@ msgstr "liberal"
 
 msgid "label.policy.fascist"
 msgstr "fascist"
+
+msgid "menu.create"
+msgstr "Create game"
+
+msgid "menu.settings"
+msgstr "⚙️ Group settings"
+
+msgid "menu.join"
+msgstr "Join"
+
+msgid "menu.start"
+msgstr "Start game"
+
+msgid "menu.cancel"
+msgstr "Cancel game"
+
+msgid "menu.minutes"
+msgstr "min"
+
+msgid "home.create"
+msgstr "🎲 Add game to your chat"
+
+msgid "home.rules"
+msgstr "📜 Rules"
+
+msgid "home.symbols"
+msgstr "🧩 Board symbols"
+
+msgid "home.language"
+msgstr "🌐 Language"
+
+msgid "home.stats"
+msgstr "📊 Statistics"
+
+msgid "home.leave"
+msgstr "Leave lobby"
+
+msgid "home.empty"
+msgstr "Hi, {name}!\n\nAdd the bot to a group to start a game."
+
+msgid "home.lobby"
+msgstr "Hi, {name}!\n\nYou are in the {group_name} lobby — {count}/{total} players."
+
+msgid "home.game"
+msgstr "Hi, {name}!\n\nYou are playing in {group_name} — {count} players."
+
+msgid "lobby.joined_private"
+msgstr "You joined the game in {group_name}."
+
+msgid "lobby.other_game"
+msgstr "You are already taking part in another game."
+
+msgid "lobby.left"
+msgstr "You left the lobby."
+
+msgid "lobby.leave_creator"
+msgstr "The lobby creator cannot leave. Cancel the lobby instead."
+
+msgid "lobby.not_joined"
+msgstr "You are not in this lobby."
+
+msgid "lobby.leave_unavailable"
+msgstr "You can only leave before the game starts."
+
+msgid "settings.admin_only"
+msgstr "Only group administrators can change group settings."
+
+msgid "settings.group"
+msgstr "Group settings\n\nLanguage: {language}\nTurn timeout: {minutes} min."
+
+msgid "stats.private"
+msgstr "Your games: {games}\nWins: {wins}\nSurvived: {survived}"
+
+msgid "status.header"
+msgstr "🏛 Round {round}\nPresident: {president}\nPolicies: 🔵 {liberal}/5 · 🔴 {fascist}/6\nElection tracker: {failed}/3"
+
+msgid "timer.reminder"
+msgstr "Time is almost up: {players}"
+
+msgid "timeout.nomination"
+msgstr "The nomination timer expired. The first eligible candidate was selected."
+
+msgid "timeout.vote"
+msgstr "Voting time expired. Missing votes were counted as no."
+
+msgid "timeout.president_discard"
+msgstr "The president's time expired. The first displayed policy was discarded."
+
+msgid "timeout.chancellor_enact"
+msgstr "The chancellor's time expired. The first displayed policy was enacted."
+
+msgid "timeout.veto"
+msgstr "The veto timer expired. The veto was rejected."
+
+msgid "timeout.executive_reminder"
+msgstr "The executive action still requires the president's decision; no target was selected automatically."
+
+msgid "dev.actions"
+msgstr "🤖 Dev-player actions\n\n{actions}"

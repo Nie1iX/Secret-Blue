@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from random import Random
 
 from secret_blue.domain import Lobby, Player
@@ -121,6 +122,27 @@ def test_third_failed_election_enacts_the_top_policy():
     assert result is ElectionResult.FAILED
     assert match.failed_elections == 0
     assert match.liberal_policies + match.fascist_policies == 1
+
+
+def test_match_records_when_a_new_action_phase_starts():
+    match = Match.from_lobby(_lobby(), Random(7))
+    started = datetime(2026, 8, 13, tzinfo=UTC)
+
+    match.begin_turn(started)
+
+    assert match.turn_started_at == started
+    assert match.timeout_reminder_sent is False
+    assert match.prompt_message_ids == {}
+
+
+def test_match_preserves_player_telegram_language_for_private_prompts():
+    lobby = Lobby(-1, 1)
+    for user_id in range(1, 6):
+        lobby.join(Player(user_id, str(user_id), "ru" if user_id == 1 else "en"))
+
+    match = Match.from_lobby(lobby, Random(7))
+
+    assert match.players[1].language_code == "ru"
 
 
 def _lobby() -> Lobby:

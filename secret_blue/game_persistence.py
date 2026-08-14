@@ -3,6 +3,7 @@
 import json
 import sqlite3
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 from random import Random
 from typing import Any
@@ -68,14 +69,28 @@ def _lobby_to_state(lobby: Lobby) -> dict[str, Any]:
     return {
         "chat_id": lobby.chat_id,
         "initiator_id": lobby.initiator_id,
-        "players": [{"user_id": player.user_id, "name": player.name} for player in lobby.players.values()],
+        "players": [
+            {
+                "user_id": player.user_id,
+                "name": player.name,
+                "language_code": player.language_code,
+            }
+            for player in lobby.players.values()
+        ],
         "started": lobby.started,
+        "message_id": lobby.message_id,
     }
 
 
 def _lobby_from_state(state: dict[str, Any]) -> Lobby:
     players = {
-        int(player["user_id"]): Player(user_id=int(player["user_id"]), name=str(player["name"]))
+        int(player["user_id"]): Player(
+            user_id=int(player["user_id"]),
+            name=str(player["name"]),
+            language_code=(
+                None if player.get("language_code") is None else str(player["language_code"])
+            ),
+        )
         for player in state["players"]
     }
     return Lobby(
@@ -83,6 +98,7 @@ def _lobby_from_state(state: dict[str, Any]) -> Lobby:
         initiator_id=int(state["initiator_id"]),
         players=players,
         started=bool(state["started"]),
+        message_id=_optional_int(state.get("message_id")),
     )
 
 
@@ -92,7 +108,13 @@ def _match_to_state(match: Match) -> dict[str, Any]:
         "chat_id": match.chat_id,
         "initiator_id": match.initiator_id,
         "players": [
-            {"user_id": player.user_id, "name": player.name, "role": player.role.value, "alive": player.alive}
+            {
+                "user_id": player.user_id,
+                "name": player.name,
+                "role": player.role.value,
+                "language_code": player.language_code,
+                "alive": player.alive,
+            }
             for player in match.players.values()
         ],
         "turn_order": match.turn_order,
@@ -112,6 +134,13 @@ def _match_to_state(match: Match) -> dict[str, Any]:
         "previous_chancellor_id": match.previous_chancellor_id,
         "pending_action": None if match.pending_action is None else match.pending_action.name,
         "winner_party": None if match.winner_party is None else match.winner_party.value,
+        "round_number": match.round_number,
+        "turn_started_at": None
+        if match.turn_started_at is None
+        else match.turn_started_at.isoformat(),
+        "timeout_reminder_sent": match.timeout_reminder_sent,
+        "prompt_message_ids": match.prompt_message_ids,
+        "prompt_texts": match.prompt_texts,
     }
 
 
@@ -121,6 +150,9 @@ def _match_from_state(state: dict[str, Any], random: Random) -> Match:
             user_id=int(player["user_id"]),
             name=str(player["name"]),
             role=Role(str(player["role"])),
+            language_code=(
+                None if player.get("language_code") is None else str(player["language_code"])
+            ),
             alive=bool(player["alive"]),
         )
         for player in state["players"]
@@ -143,12 +175,30 @@ def _match_from_state(state: dict[str, Any], random: Random) -> Match:
         chancellor_id=_optional_int(state["chancellor_id"]),
         nominated_chancellor_id=_optional_int(state["nominated_chancellor_id"]),
         drawn_policies=_policies_from_state(state["drawn_policies"]),
-        votes=None if votes is None else {int(user_id): bool(value) for user_id, value in votes.items()},
+        votes=None
+        if votes is None
+        else {int(user_id): bool(value) for user_id, value in votes.items()},
         discard_pile=_policies_from_state(state["discard_pile"]),
         previous_president_id=_optional_int(state["previous_president_id"]),
         previous_chancellor_id=_optional_int(state["previous_chancellor_id"]),
-        pending_action=None if state["pending_action"] is None else Action[str(state["pending_action"])],
+        pending_action=None
+        if state["pending_action"] is None
+        else Action[str(state["pending_action"])],
         winner_party=None if state["winner_party"] is None else Role(str(state["winner_party"])),
+        round_number=int(state.get("round_number", 1)),
+        turn_started_at=(
+            None
+            if state.get("turn_started_at") is None
+            else datetime.fromisoformat(str(state["turn_started_at"]))
+        ),
+        timeout_reminder_sent=bool(state.get("timeout_reminder_sent", False)),
+        prompt_message_ids={
+            int(recipient): int(message_id)
+            for recipient, message_id in state.get("prompt_message_ids", {}).items()
+        },
+        prompt_texts={
+            int(recipient): str(text) for recipient, text in state.get("prompt_texts", {}).items()
+        },
     )
 
 
