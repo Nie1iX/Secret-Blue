@@ -2,7 +2,7 @@ from datetime import UTC, datetime
 from random import Random
 
 from secret_blue.domain import Lobby, Player
-from secret_blue.game import Action, ElectionResult, Match, Phase, Role
+from secret_blue.game import _ROLE_COUNTS, Action, ElectionResult, Match, Phase, Role
 
 
 def test_match_assigns_the_original_five_player_role_distribution():
@@ -21,6 +21,14 @@ def test_match_assigns_the_original_five_player_role_distribution():
     ]
     assert match.phase is Phase.NOMINATE_CHANCELLOR
     assert len(match.policy_deck) == 17
+
+
+def test_role_counts_describe_five_player_role_distribution():
+    assert _ROLE_COUNTS[5] == {
+        Role.LIBERAL: 3,
+        Role.FASCIST: 1,
+        Role.FASCIST_LEADER: 1,
+    }
 
 
 def test_successful_election_draws_three_policies_for_the_president():

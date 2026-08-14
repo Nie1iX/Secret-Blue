@@ -62,58 +62,13 @@ class ActionResult:
     target_id: int | None = None
 
 
-_ROLE_SETS: dict[int, tuple[Role, ...]] = {
-    5: (Role.LIBERAL, Role.LIBERAL, Role.LIBERAL, Role.FASCIST, Role.FASCIST_LEADER),
-    6: (
-        Role.LIBERAL,
-        Role.LIBERAL,
-        Role.LIBERAL,
-        Role.LIBERAL,
-        Role.FASCIST,
-        Role.FASCIST_LEADER,
-    ),
-    7: (
-        Role.LIBERAL,
-        Role.LIBERAL,
-        Role.LIBERAL,
-        Role.LIBERAL,
-        Role.FASCIST,
-        Role.FASCIST,
-        Role.FASCIST_LEADER,
-    ),
-    8: (
-        Role.LIBERAL,
-        Role.LIBERAL,
-        Role.LIBERAL,
-        Role.LIBERAL,
-        Role.LIBERAL,
-        Role.FASCIST,
-        Role.FASCIST,
-        Role.FASCIST_LEADER,
-    ),
-    9: (
-        Role.LIBERAL,
-        Role.LIBERAL,
-        Role.LIBERAL,
-        Role.LIBERAL,
-        Role.LIBERAL,
-        Role.FASCIST,
-        Role.FASCIST,
-        Role.FASCIST,
-        Role.FASCIST_LEADER,
-    ),
-    10: (
-        Role.LIBERAL,
-        Role.LIBERAL,
-        Role.LIBERAL,
-        Role.LIBERAL,
-        Role.LIBERAL,
-        Role.LIBERAL,
-        Role.FASCIST,
-        Role.FASCIST,
-        Role.FASCIST,
-        Role.FASCIST_LEADER,
-    ),
+_ROLE_COUNTS: dict[int, dict[Role, int]] = {
+    5: {Role.LIBERAL: 3, Role.FASCIST: 1, Role.FASCIST_LEADER: 1},
+    6: {Role.LIBERAL: 4, Role.FASCIST: 1, Role.FASCIST_LEADER: 1},
+    7: {Role.LIBERAL: 4, Role.FASCIST: 2, Role.FASCIST_LEADER: 1},
+    8: {Role.LIBERAL: 5, Role.FASCIST: 2, Role.FASCIST_LEADER: 1},
+    9: {Role.LIBERAL: 5, Role.FASCIST: 3, Role.FASCIST_LEADER: 1},
+    10: {Role.LIBERAL: 6, Role.FASCIST: 3, Role.FASCIST_LEADER: 1},
 }
 
 _FASCIST_ACTIONS: dict[int, tuple[Action | None, ...]] = {
@@ -192,7 +147,9 @@ class Match:
     @classmethod
     def from_lobby(cls, lobby: Lobby, random: Random) -> "Match":
         """Create a shuffled match from a valid lobby."""
-        roles = list(_ROLE_SETS[len(lobby.players)])
+        roles = [
+            role for role, count in _ROLE_COUNTS[len(lobby.players)].items() for _ in range(count)
+        ]
         random.shuffle(roles)
         players = {
             user_id: GamePlayer(
