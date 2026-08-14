@@ -5,6 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+# ===== Начало и справка =====
+
 msgid "start.description"
 msgstr "«Тайный Гитлер» — игра на социальную дедукцию для 5-10 игроков. Добавьте бота в группу и используйте /newgame."
 
@@ -22,6 +24,8 @@ msgstr "Символы на доске: 🔮 просмотр законов, �
 
 msgid "ping"
 msgstr "pong"
+
+# ===== Команды для личного чата =====
 
 msgid "command.start"
 msgstr "Приветствие"
@@ -44,11 +48,15 @@ msgstr "Проверить доступность"
 msgid "command.issue"
 msgstr "Написать разработчику"
 
+# ===== Связь с разработчиком =====
+
 msgid "issue.usage"
 msgstr "Чтобы отправить обращение разработчику, напишите /issue и подробный текст обращения, например:\n<pre>/issue Прошу добавить возможность ...</pre>"
 
 msgid "issue.sent"
 msgstr "Ваше сообщение было отправлено разработчику"
+
+# ===== Команды для группы =====
 
 msgid "command.newgame"
 msgstr "Создать игру"
@@ -80,6 +88,8 @@ msgstr "Напомнить игрокам"
 msgid "command.grouplanguage"
 msgstr "Язык группы"
 
+# ===== Доступность и права =====
+
 msgid "error.unavailable"
 msgstr "Это действие больше недоступно."
 
@@ -88,6 +98,8 @@ msgstr "Запустите личный чат с ботом, затем пов�
 
 msgid "group.only"
 msgstr "Эта команда работает только в группе."
+
+# ===== Лобби и начало игры =====
 
 msgid "lobby.exists"
 msgstr "В этой группе уже есть лобби или активная игра."
@@ -128,6 +140,8 @@ msgstr "Игра началась: игроков — {players}. Проверь�
 msgid "game.cancelled"
 msgstr "Игра отменена."
 
+# ===== Тайные роли и номинация =====
+
 msgid "game.role"
 msgstr "Ваша секретная роль — {role}. Ваша партия — {party}."
 
@@ -146,6 +160,8 @@ msgstr "Выберите канцлера."
 msgid "round.nominated"
 msgstr "Президент {president} номинировал {chancellor}. Голосуйте в личном чате."
 
+# ===== Выборы =====
+
 msgid "vote.prompt"
 msgstr "Избрать {president} президентом, а {chancellor} канцлером?"
 
@@ -163,6 +179,8 @@ msgstr "Голосование прошло."
 
 msgid "vote.failed"
 msgstr "Голосование не прошло."
+
+# ===== Законы и вето =====
 
 msgid "policy.discard"
 msgstr "Выберите закон, который нужно сбросить."
@@ -191,6 +209,8 @@ msgstr "Вето принято."
 msgid "veto.rejected"
 msgstr "Вето отклонено."
 
+# ===== Анархия и особые действия =====
+
 msgid "anarchy"
 msgstr "АНАРХИЯ! Принят верхний закон из колоды."
 
@@ -215,6 +235,8 @@ msgstr "Президент {president} казнил игрока {name}."
 msgid "action.special_done"
 msgstr "Президент {president} выбрал {name} следующим кандидатом в президенты."
 
+# ===== Завершение игры и поле =====
+
 msgid "game.over"
 msgstr "Игра окончена: победили {winner}.\n\n{roles}"
 
@@ -233,6 +255,8 @@ msgstr "{name}: {role}{dead}"
 msgid "dead"
 msgstr " (мёртв)"
 
+# ===== Статистика и напоминания =====
+
 msgid "stats.votes"
 msgstr "Получено голосов: {count}/{total}."
 
@@ -245,6 +269,8 @@ msgstr "Пожалуйста, проголосуйте: {players}"
 msgid "stats.summary"
 msgstr "Ваши игры: {games}\nПобеды: {wins}\nВыжили: {survived}\n\nИгры группы: {group_games}\nПобеды либералов: {liberal_wins}\nПобеды фашистов: {fascist_wins}"
 
+# ===== Выбор языка =====
+
 msgid "language.choose"
 msgstr "Выберите язык:"
 
@@ -256,6 +282,8 @@ msgstr "Язык группы: {language}."
 
 msgid "language.admin_only"
 msgstr "Только администраторы группы могут изменить язык группы."
+
+# ===== Названия ролей и законов =====
 
 msgid "label.liberal"
 msgstr "Либерал"
@@ -271,6 +299,8 @@ msgstr "либеральный"
 
 msgid "label.policy.fascist"
 msgstr "фашистский"
+
+# ===== Меню группы =====
 
 msgid "menu.create"
 msgstr "Создать игру"
@@ -289,6 +319,8 @@ msgstr "Отменить игру"
 
 msgid "menu.minutes"
 msgstr "мин"
+
+# ===== Главное меню и настройки личного чата =====
 
 msgid "home.create"
 msgstr "🎲 Добавить игру в свой чат"
@@ -347,6 +379,8 @@ msgstr "Настройки группы\n\nЯзык: {language}\nТаймаут 
 msgid "stats.private"
 msgstr "Ваши игры: {games}\nПобеды: {wins}\nВыжили: {survived}"
 
+# ===== Таймеры ходов =====
+
 msgid "status.header"
 msgstr "🏛 Раунд {round}\nПрезидент: {president}\nЗаконы: 🔵 {liberal}/5 · 🔴 {fascist}/6\nТрек выборов: {failed}/3"
 
@@ -370,6 +404,8 @@ msgstr "Время решения по вето истекло. Вето отк�
 
 msgid "timeout.executive_reminder"
 msgstr "Исполнительное действие всё ещё требует решения президента; бот не выбирает цель автоматически."
+
+# ===== Режим разработки =====
 
 msgid "dev.actions"
 msgstr "🤖 Действия dev-игроков\n\n{actions}"

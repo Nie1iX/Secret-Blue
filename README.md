@@ -11,7 +11,7 @@ The bot runs on aiogram 3 with a Telegram-independent rules engine. It supports 
 Localization uses aiogram's built-in gettext integration. Source catalogues are in `secret_blue/locales/<locale>/LC_MESSAGES/messages.po`; their compiled `messages.mo` files are included for runtime. After editing a catalogue, rebuild it before running the bot:
 
 ```bash
-uv run pybabel compile --directory secret_blue/locales --domain messages
+make locales
 ```
 
 The middleware selects the saved group language for group events and the saved user language for private events. If no setting exists, it falls back to the supported base language from Telegram (for example, `ru-RU` becomes `ru`) and then English.

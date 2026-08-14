@@ -5,6 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+# ===== Start and help =====
+
 msgid "start.description"
 msgstr "Secret Blue is a social deduction game for 5-10 players. Add the bot to a group and use /newgame to begin."
 
@@ -22,6 +24,8 @@ msgstr "Board symbols: 🔮 policy peek, 🔎 investigation, 🗡 execution, �
 
 msgid "ping"
 msgstr "pong"
+
+# ===== Private commands =====
 
 msgid "command.start"
 msgstr "Welcome"
@@ -44,11 +48,15 @@ msgstr "Check availability"
 msgid "command.issue"
 msgstr "Contact developer"
 
+# ===== Developer contact =====
+
 msgid "issue.usage"
 msgstr "To send a message to the developer, write /issue and a detailed message, for example:\n<pre>/issue Please add the ability to ...</pre>"
 
 msgid "issue.sent"
 msgstr "Your message has been sent to the developer."
+
+# ===== Group commands =====
 
 msgid "command.newgame"
 msgstr "Create game"
@@ -80,6 +88,8 @@ msgstr "Remind players"
 msgid "command.grouplanguage"
 msgstr "Group language"
 
+# ===== Access and availability =====
+
 msgid "error.unavailable"
 msgstr "This action is no longer available."
 
@@ -88,6 +98,8 @@ msgstr "Start a private chat with the bot, then use /join again."
 
 msgid "group.only"
 msgstr "This command can only be used in a group."
+
+# ===== Lobby and game start =====
 
 msgid "lobby.exists"
 msgstr "A lobby or game already exists in this group."
@@ -128,6 +140,8 @@ msgstr "The game has started with {players} players. Check your private chat for
 msgid "game.cancelled"
 msgstr "Game cancelled."
 
+# ===== Secret roles and nomination =====
+
 msgid "game.role"
 msgstr "Your secret role is {role}. Your party is {party}."
 
@@ -146,6 +160,8 @@ msgstr "Choose a Chancellor."
 msgid "round.nominated"
 msgstr "President {president} nominated {chancellor}. Vote in private chat."
 
+# ===== Election =====
+
 msgid "vote.prompt"
 msgstr "Elect {president} as President and {chancellor} as Chancellor?"
 
@@ -163,6 +179,8 @@ msgstr "The election passed."
 
 msgid "vote.failed"
 msgstr "The election failed."
+
+# ===== Policies and veto =====
 
 msgid "policy.discard"
 msgstr "Choose one policy to discard."
@@ -191,6 +209,8 @@ msgstr "The veto was accepted."
 msgid "veto.rejected"
 msgstr "The veto was rejected."
 
+# ===== Anarchy and executive powers =====
+
 msgid "anarchy"
 msgstr "ANARCHY! The top policy is enacted."
 
@@ -215,6 +235,8 @@ msgstr "President {president} executed {name}."
 msgid "action.special_done"
 msgstr "President {president} chose {name} as the next presidential candidate."
 
+# ===== Game completion and board =====
+
 msgid "game.over"
 msgstr "Game over: {winner} win.\n\n{roles}"
 
@@ -233,6 +255,8 @@ msgstr "{name}: {role}{dead}"
 msgid "dead"
 msgstr " (dead)"
 
+# ===== Statistics and reminders =====
+
 msgid "stats.votes"
 msgstr "Votes received: {count}/{total}."
 
@@ -245,6 +269,8 @@ msgstr "Please vote: {players}"
 msgid "stats.summary"
 msgstr "Your games: {games}\nWins: {wins}\nSurvived: {survived}\n\nGroup games: {group_games}\nLiberal wins: {liberal_wins}\nFascist wins: {fascist_wins}"
 
+# ===== Language selection =====
+
 msgid "language.choose"
 msgstr "Choose a language:"
 
@@ -256,6 +282,8 @@ msgstr "Group language: {language}."
 
 msgid "language.admin_only"
 msgstr "Only group administrators can change the group language."
+
+# ===== Role and policy labels =====
 
 msgid "label.liberal"
 msgstr "Liberal"
@@ -271,6 +299,8 @@ msgstr "liberal"
 
 msgid "label.policy.fascist"
 msgstr "fascist"
+
+# ===== Group menu =====
 
 msgid "menu.create"
 msgstr "Create game"
@@ -289,6 +319,8 @@ msgstr "Cancel game"
 
 msgid "menu.minutes"
 msgstr "min"
+
+# ===== Private home and settings =====
 
 msgid "home.create"
 msgstr "🎲 Add game to your chat"
@@ -347,6 +379,8 @@ msgstr "Group settings\n\nLanguage: {language}\nTurn timeout: {minutes} min."
 msgid "stats.private"
 msgstr "Your games: {games}\nWins: {wins}\nSurvived: {survived}"
 
+# ===== Turn timers =====
+
 msgid "status.header"
 msgstr "🏛 Round {round}\nPresident: {president}\nPolicies: 🔵 {liberal}/5 · 🔴 {fascist}/6\nElection tracker: {failed}/3"
 
@@ -370,6 +404,8 @@ msgstr "The veto timer expired. The veto was rejected."
 
 msgid "timeout.executive_reminder"
 msgstr "The executive action still requires the president's decision; no target was selected automatically."
+
+# ===== Development mode =====
 
 msgid "dev.actions"
 msgstr "🤖 Dev-player actions\n\n{actions}"

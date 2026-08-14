@@ -9,6 +9,10 @@ include makefiles/docker.mk
 dev:
 	uv run --group dev --env-file .env watchfiles --filter python 'python -m secret_blue.app' secret_blue
 
+.PHONY: locales
+locales:
+	uv run --group dev pybabel compile --directory secret_blue/locales --domain messages
+
 
 # =====[ Dev Tools ]=====
 .PHONY: format
