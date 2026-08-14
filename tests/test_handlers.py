@@ -23,3 +23,10 @@ def test_settings_is_a_private_language_command():
 
 def test_language_labels_include_flags():
     assert handlers.LANGUAGE_LABELS == {"en": "🇬🇧 English", "ru": "🇷🇺 Русский"}
+
+
+def test_language_keyboard_can_include_profile_back_button():
+    keyboard = language_keyboard("user", back_label="← Back", back_callback_data="home:back")
+
+    assert keyboard.inline_keyboard[-1][0].text == "← Back"
+    assert keyboard.inline_keyboard[-1][0].callback_data == "home:back"

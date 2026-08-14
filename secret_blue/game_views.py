@@ -6,7 +6,7 @@ from aiogram.types import InlineKeyboardMarkup
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 
 from secret_blue.domain import MAX_PLAYERS, Lobby, Player
-from secret_blue.game import Match
+from secret_blue.game import ElectionResult, Match
 from secret_blue.game_callbacks import GameCallback, HomeCallback
 from secret_blue.i18n import Translator
 
@@ -91,6 +91,24 @@ def private_home_text(
         count=len(game.players),
         total=MAX_PLAYERS,
     )
+
+
+def completed_vote_text(
+    translator: Translator,
+    match: Match,
+    result: ElectionResult,
+    base_text: str | None = None,
+) -> str:
+    """Render vote progress and its outcome as one final group message."""
+    assert match.votes is not None
+    base = status_text(translator, match)
+    if base_text is not None:
+        base = "\n\n".join(base_text.split("\n\n")[:-2])
+    progress = translator.text(
+        "stats.votes", count=len(match.votes), total=len(match.alive_player_ids)
+    )
+    result_key = "vote.passed" if result is ElectionResult.PASSED else "vote.failed"
+    return f"{base}\n\n{progress}\n\n{translator.text(result_key)}"
 
 
 def group_settings_keyboard(

@@ -1,11 +1,17 @@
 """Telegram-independent Secret Blue game state."""
 
 from dataclasses import dataclass, field
+from datetime import UTC, datetime, timedelta
 from enum import Enum, auto
 
 
 MIN_PLAYERS = 5
 MAX_PLAYERS = 10
+CANCELLATION_TIMEOUT = timedelta(minutes=15)
+
+
+def _now() -> datetime:
+    return datetime.now(UTC)
 
 
 class JoinResult(Enum):
@@ -56,6 +62,7 @@ class Lobby:
     players: dict[int, Player] = field(default_factory=dict)
     started: bool = False
     message_id: int | None = None
+    created_at: datetime = field(default_factory=_now)
 
     @property
     def can_start(self) -> bool:

@@ -43,6 +43,26 @@ def expire_match(match: Match) -> str:
     return "executive_reminder"
 
 
+async def clear_prompt_keyboards(bot: Bot, match: Match) -> None:
+    """Remove controls and countdowns from every prompt of the completed phase."""
+    for recipient_id, message_id in list(match.prompt_message_ids.items()):
+        original = match.prompt_texts.get(recipient_id)
+        try:
+            if original:
+                await bot.edit_message_text(
+                    chat_id=recipient_id,
+                    message_id=message_id,
+                    text=original.rsplit("\n\n⏳", 1)[0],
+                    reply_markup=None,
+                )
+            else:
+                await bot.edit_message_reply_markup(
+                    chat_id=recipient_id, message_id=message_id, reply_markup=None
+                )
+        except (TelegramBadRequest, TelegramForbiddenError):
+            continue
+
+
 async def watch_turn_timeouts(
     bot: Bot,
     games: GameStore,
@@ -81,6 +101,9 @@ async def watch_turn_timeouts(
                 continue
             outcome = expire_match(match)
             await bot.send_message(match.chat_id, translator.text(f"timeout.{outcome}"))
+            if outcome != "executive_reminder":
+                await clear_prompt_keyboards(bot, match)
+                games.record_action(match.chat_id, now=now)
             games.save(match.chat_id)
             if outcome == "executive_reminder":
                 match.turn_started_at = now

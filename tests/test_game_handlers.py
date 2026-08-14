@@ -7,6 +7,7 @@ from secret_blue.domain import Lobby, Player
 from secret_blue.game_handlers import GameCallback, HomeCallback, create_game_router
 from secret_blue.game_store import GameStore
 from secret_blue.game_views import (
+    completed_vote_text,
     group_settings_keyboard,
     lobby_keyboard,
     lobby_text,
@@ -87,6 +88,14 @@ def test_private_home_has_contextual_leave_button():
     assert callbacks == ["rules", "symbols", "language", "stats", "leave"]
 
 
+def test_profile_back_keyboard_returns_to_home():
+    keyboard = game_handlers.profile_back_keyboard(Translator("en"))
+
+    button = keyboard.inline_keyboard[0][0]
+    assert button.text == "← Back"
+    assert HomeCallback.unpack(button.callback_data).operation == "back"
+
+
 def test_group_settings_marks_selected_timeout():
     keyboard = group_settings_keyboard(Translator("en"), -100, 5)
     labels = [button.text for row in keyboard.inline_keyboard for button in row]
@@ -118,3 +127,31 @@ def test_status_header_contains_board_and_round_context():
     assert "0/5" in text
     assert "0/6" in text
     assert "0/3" in text
+
+
+def test_completed_vote_text_contains_progress_and_one_result():
+    store = GameStore(Random(7))
+    store.create_lobby(-1, 1)
+    for user_id in range(1, 6):
+        store.join(-1, Player(user_id, str(user_id)))
+    store.start(-1, 1, False)
+    match = store.match(-1)
+    assert match is not None and match.president_id is not None
+    candidate = match._eligible_chancellors()[0]
+    match.nominate_chancellor(match.president_id, candidate)
+    for user_id in match.alive_player_ids:
+        result = match.vote(user_id, True)
+
+    text = completed_vote_text(Translator("en"), match, result)
+
+    assert "Votes received: 5/5" in text
+    assert text.endswith("The election passed.")
+
+
+def test_winner_messages_are_natural_team_phrases():
+    assert Translator("en").text("game.over.liberal", roles="Ada: Liberal") == (
+        "Game over: Liberals win.\n\nAda: Liberal"
+    )
+    assert Translator("ru").text("game.over.fascist", roles="Ада: Фашист") == (
+        "Игра окончена: победили фашисты.\n\nАда: Фашист"
+    )

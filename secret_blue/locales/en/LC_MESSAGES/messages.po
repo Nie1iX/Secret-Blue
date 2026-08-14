@@ -212,6 +212,12 @@ msgstr "President {president} chose {name} as the next presidential candidate."
 msgid "game.over"
 msgstr "Game over: {winner} win.\n\n{roles}"
 
+msgid "game.over.liberal"
+msgstr "Game over: Liberals win.\n\n{roles}"
+
+msgid "game.over.fascist"
+msgstr "Game over: Fascists win.\n\n{roles}"
+
 msgid "board"
 msgstr "Liberal policies: {liberal}/5\nFascist policies: {fascist}/6\nFailed elections: {failed}/3\nPresident order: {order}\nPolicies remaining: {remaining}"
 
@@ -295,6 +301,9 @@ msgstr "📊 Statistics"
 
 msgid "home.leave"
 msgstr "Leave lobby"
+
+msgid "home.back"
+msgstr "← Back"
 
 msgid "home.empty"
 msgstr "Hi, {name}!\n\nAdd the bot to a group to start a game."

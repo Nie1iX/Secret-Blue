@@ -22,11 +22,15 @@ class LanguageSelection(CallbackData, prefix="lang"):
     language: str
 
 
-def language_keyboard(scope: str) -> InlineKeyboardMarkup:
+def language_keyboard(
+    scope: str, *, back_label: str | None = None, back_callback_data: str | None = None
+) -> InlineKeyboardMarkup:
     """Build the language selector for one settings scope."""
     builder = InlineKeyboardBuilder()
     for language, label in LANGUAGE_LABELS.items():
         builder.button(text=label, callback_data=LanguageSelection(scope=scope, language=language))
+    if back_label is not None and back_callback_data is not None:
+        builder.button(text=back_label, callback_data=back_callback_data)
     builder.adjust(2)
     return builder.as_markup()
 
@@ -55,10 +59,17 @@ def create_router(store: SettingsStore) -> Router:
         store.set_user_language(callback.from_user.id, callback_data.language)
         translator = Translator(callback_data.language)
         await callback.answer()
-        await bot.send_message(
-            callback.from_user.id,
-            translator.text("language.saved", language=LANGUAGE_LABELS[callback_data.language]),
-        )
+        if isinstance(callback.message, Message):
+            builder = InlineKeyboardBuilder()
+            builder.button(text=translator.text("home.back"), callback_data="home:back")
+            await bot.edit_message_text(
+                chat_id=callback.from_user.id,
+                message_id=callback.message.message_id,
+                text=translator.text(
+                    "language.saved", language=LANGUAGE_LABELS[callback_data.language]
+                ),
+                reply_markup=builder.as_markup(),
+            )
 
     @router.message(Command("grouplanguage"))
     async def choose_group_language(message: Message, bot: Bot) -> None:

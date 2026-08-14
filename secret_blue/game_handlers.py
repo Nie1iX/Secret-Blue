@@ -15,8 +15,9 @@ from secret_blue.domain import JoinResult, LeaveResult, Lobby, Player, StartResu
 from secret_blue.game import Action, ElectionResult, GamePlayer, Match, Phase, Policy, Role
 from secret_blue.game_callbacks import GameCallback, HomeCallback
 from secret_blue.game_store import CreateResult, GameStore
-from secret_blue.game_timeouts import watch_turn_timeouts
+from secret_blue.game_timeouts import clear_prompt_keyboards, watch_turn_timeouts
 from secret_blue.game_views import (
+    completed_vote_text,
     group_settings_keyboard,
     lobby_keyboard,
     lobby_text,
@@ -35,6 +36,15 @@ __all__ = ["GameCallback", "HomeCallback", "create_game_router"]
 
 
 START_GAME_COMMANDS = ("start_game", "startgame")
+
+
+def profile_back_keyboard(translator: Translator) -> InlineKeyboardMarkup:
+    """Build the common navigation control for private profile screens."""
+    builder = InlineKeyboardBuilder()
+    builder.button(
+        text=translator.text("home.back"), callback_data=HomeCallback(operation="back")
+    )
+    return builder.as_markup()
 
 
 def help_key(chat_type: str) -> str:
@@ -102,37 +112,52 @@ def create_game_router(
     @router.callback_query(HomeCallback.filter(F.operation == "rules"))
     async def home_rules(callback: CallbackQuery, bot: Bot) -> None:
         await callback.answer()
-        await bot.send_message(
-            callback.from_user.id, _user_translator(settings, callback.from_user).text("rules.link")
+        translator = _user_translator(settings, callback.from_user)
+        await _edit_private_message(
+            bot, callback, translator.text("rules.link"), profile_back_keyboard(translator)
         )
 
     @router.callback_query(HomeCallback.filter(F.operation == "symbols"))
     async def home_symbols(callback: CallbackQuery, bot: Bot) -> None:
         await callback.answer()
-        await bot.send_message(
-            callback.from_user.id,
-            _user_translator(settings, callback.from_user).text("symbols.text"),
+        translator = _user_translator(settings, callback.from_user)
+        await _edit_private_message(
+            bot, callback, translator.text("symbols.text"), profile_back_keyboard(translator)
         )
 
     @router.callback_query(HomeCallback.filter(F.operation == "language"))
     async def home_language(callback: CallbackQuery, bot: Bot) -> None:
         await callback.answer()
-        await bot.send_message(
-            callback.from_user.id,
-            _user_translator(settings, callback.from_user).text("language.choose"),
-            reply_markup=language_keyboard("user"),
+        translator = _user_translator(settings, callback.from_user)
+        await _edit_private_message(
+            bot,
+            callback,
+            translator.text("language.choose"),
+            language_keyboard(
+                "user",
+                back_label=translator.text("home.back"),
+                back_callback_data=HomeCallback(operation="back").pack(),
+            ),
         )
 
     @router.callback_query(HomeCallback.filter(F.operation == "stats"))
     async def home_stats(callback: CallbackQuery, bot: Bot) -> None:
         await callback.answer()
         summary = statistics.player_statistics_all(callback.from_user.id)
-        await bot.send_message(
-            callback.from_user.id,
-            _user_translator(settings, callback.from_user).text(
+        translator = _user_translator(settings, callback.from_user)
+        await _edit_private_message(
+            bot,
+            callback,
+            translator.text(
                 "stats.private", games=summary.games, wins=summary.wins, survived=summary.survived
             ),
+            profile_back_keyboard(translator),
         )
+
+    @router.callback_query(HomeCallback.filter(F.operation == "back"))
+    async def home_back(callback: CallbackQuery, bot: Bot) -> None:
+        await callback.answer()
+        await _send_private_home(bot, games, settings, callback.from_user, callback=callback)
 
     @router.callback_query(HomeCallback.filter(F.operation == "leave"))
     async def home_leave(callback: CallbackQuery, bot: Bot) -> None:
@@ -147,7 +172,7 @@ def create_game_router(
         )
         if result is LeaveResult.LEFT:
             await _refresh_lobby_message(bot, games, settings, game.chat_id)
-            await _send_private_home(bot, games, settings, callback.from_user)
+            await _send_private_home(bot, games, settings, callback.from_user, callback=callback)
 
     @router.message(Command("help"))
     async def help_command(message: Message) -> None:
@@ -392,6 +417,7 @@ def create_game_router(
                 show_alert=True,
             )
             return
+        games.record_action(match.chat_id)
         games.save(match.chat_id)
         await callback.answer()
         await _remove_callback_keyboard(bot, callback)
@@ -411,17 +437,14 @@ def create_game_router(
                 show_alert=True,
             )
             return
+        games.record_action(match.chat_id)
         games.save(match.chat_id)
         await callback.answer()
         await _remove_callback_keyboard(bot, callback)
-        await _refresh_vote_status(bot, settings, match)
         if result is ElectionResult.PENDING:
+            await _refresh_vote_status(bot, settings, match)
             return
-        translator = _group_translator(settings, match.chat_id)
-        await bot.send_message(
-            match.chat_id,
-            translator.text("vote.passed" if result is ElectionResult.PASSED else "vote.failed"),
-        )
+        await _complete_vote_status(bot, settings, match, result)
         if match.phase is Phase.FINISHED:
             await _finish(bot, settings, games, statistics, match)
         else:
@@ -456,6 +479,7 @@ def create_game_router(
                 show_alert=True,
             )
             return
+        games.record_action(match.chat_id)
         games.save(match.chat_id)
         await callback.answer()
         await _remove_callback_keyboard(bot, callback)
@@ -476,6 +500,7 @@ def create_game_router(
                 show_alert=True,
             )
             return
+        games.record_action(match.chat_id)
         games.save(match.chat_id)
         await callback.answer()
         await _remove_callback_keyboard(bot, callback)
@@ -590,6 +615,8 @@ async def _start_game(
     chat_id: int,
     user: User,
 ) -> StartResult:
+    lobby = games.lobby(chat_id)
+    lobby_message_id = None if lobby is None else lobby.message_id
     result = games.start(chat_id, user.id, await _is_group_admin(bot, chat_id, user.id))
     translator = _group_translator(settings, chat_id)
     key = {
@@ -602,6 +629,10 @@ async def _start_game(
         return result
     match = games.match(chat_id)
     assert match is not None
+    if lobby_message_id is not None:
+        await bot.edit_message_reply_markup(
+            chat_id=chat_id, message_id=lobby_message_id, reply_markup=None
+        )
     await bot.send_message(chat_id, translator.text("game.started", players=len(match.players)))
     await _inform_roles(bot, settings, match)
     await _advance(bot, settings, games, match, statistics)
@@ -616,15 +647,26 @@ async def _cancel_game(
     if game is None:
         await bot.send_message(chat_id, translator.text("lobby.missing"))
         return
-    if user.id != game.initiator_id and not await _is_group_admin(bot, chat_id, user.id):
+    is_admin = await _is_group_admin(bot, chat_id, user.id)
+    if not games.can_cancel(chat_id, user.id, is_admin):
         await bot.send_message(chat_id, translator.text("lobby.start_forbidden"))
         return
+    lobby_message_id = game.message_id if isinstance(game, Lobby) else None
     games.cancel(chat_id)
+    if lobby_message_id is not None:
+        await bot.edit_message_reply_markup(
+            chat_id=chat_id, message_id=lobby_message_id, reply_markup=None
+        )
     await bot.send_message(chat_id, translator.text("game.cancelled"))
 
 
 async def _send_private_home(
-    bot: Bot, games: GameStore, settings: SettingsStore, user: User
+    bot: Bot,
+    games: GameStore,
+    settings: SettingsStore,
+    user: User,
+    *,
+    callback: CallbackQuery | None = None,
 ) -> None:
     translator = _user_translator(settings, user)
     bot_user = await bot.get_me()
@@ -635,15 +677,31 @@ async def _send_private_home(
     else:
         chat = await bot.get_chat(game.chat_id)
         text = private_home_text(translator, user.full_name, game, chat.title or str(game.chat_id))
-    await bot.send_message(
-        user.id,
-        text,
-        reply_markup=private_home_keyboard(
-            translator,
-            bot_user.username,
-            can_leave=isinstance(game, Lobby) and game.initiator_id != user.id,
-        ),
+    keyboard = private_home_keyboard(
+        translator,
+        bot_user.username,
+        can_leave=isinstance(game, Lobby) and game.initiator_id != user.id,
     )
+    if callback is not None:
+        await _edit_private_message(bot, callback, text, keyboard)
+    else:
+        await bot.send_message(user.id, text, reply_markup=keyboard)
+
+
+async def _edit_private_message(
+    bot: Bot,
+    callback: CallbackQuery,
+    text: str,
+    reply_markup: InlineKeyboardMarkup,
+) -> None:
+    """Replace the current private panel instead of adding chat noise."""
+    if isinstance(callback.message, Message):
+        await bot.edit_message_text(
+            chat_id=callback.from_user.id,
+            message_id=callback.message.message_id,
+            text=text,
+            reply_markup=reply_markup,
+        )
 
 
 def _join_result_key(result: JoinResult) -> str:
@@ -691,6 +749,7 @@ async def _choose_policy(
             _group_translator(settings, match.chat_id).text("error.unavailable"), show_alert=True
         )
         return
+    games.record_action(match.chat_id)
     games.save(match.chat_id)
     await callback.answer()
     await _remove_callback_keyboard(bot, callback)
@@ -714,6 +773,7 @@ async def _advance(
     statistics: StatisticsStore | None = None,
 ) -> None:
     translator = _group_translator(settings, match.chat_id)
+    await clear_prompt_keyboards(bot, match)
     match.begin_turn()
     while True:
         phase = match.phase
@@ -722,6 +782,7 @@ async def _advance(
             settings.append_development_action(match.chat_id, action)
         if not actions:
             break
+        games.record_action(match.chat_id)
         games.save(match.chat_id)
         if match.phase is Phase.FINISHED:
             await _report_development_actions(bot, settings, match)
@@ -967,6 +1028,22 @@ async def _refresh_vote_status(bot: Bot, settings: SettingsStore, match: Match) 
     await bot.edit_message_text(chat_id=match.chat_id, message_id=message_id, text=text)
 
 
+async def _complete_vote_status(
+    bot: Bot, settings: SettingsStore, match: Match, result: ElectionResult
+) -> None:
+    message_id = match.prompt_message_ids.get(match.chat_id)
+    original = match.prompt_texts.get(match.chat_id)
+    if message_id is None:
+        return
+    text = completed_vote_text(
+        _group_translator(settings, match.chat_id), match, result, base_text=original
+    )
+    match.prompt_texts[match.chat_id] = text
+    await bot.edit_message_text(
+        chat_id=match.chat_id, message_id=message_id, text=text, reply_markup=None
+    )
+
+
 async def _inform_roles(bot: Bot, settings: SettingsStore, match: Match) -> None:
     fascists = [player for player in match.players.values() if player.role is Role.FASCIST]
     blue = next(player for player in match.players.values() if player.role is Role.BLUE)
@@ -1009,7 +1086,7 @@ async def _announce_winner(bot: Bot, settings: SettingsStore, match: Match) -> N
     )
     await bot.send_message(
         match.chat_id,
-        translator.text("game.over", winner=_label(translator, match.winner_party), roles=roles),
+        translator.text(f"game.over.{match.winner_party.value}", roles=roles),
     )
 
 

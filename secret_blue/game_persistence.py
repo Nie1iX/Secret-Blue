@@ -3,7 +3,7 @@
 import json
 import sqlite3
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from random import Random
 from typing import Any
@@ -79,6 +79,7 @@ def _lobby_to_state(lobby: Lobby) -> dict[str, Any]:
         ],
         "started": lobby.started,
         "message_id": lobby.message_id,
+        "created_at": lobby.created_at.isoformat(),
     }
 
 
@@ -99,6 +100,9 @@ def _lobby_from_state(state: dict[str, Any]) -> Lobby:
         players=players,
         started=bool(state["started"]),
         message_id=_optional_int(state.get("message_id")),
+        created_at=datetime.fromisoformat(str(state["created_at"]))
+        if state.get("created_at")
+        else datetime.now(UTC),
     )
 
 
@@ -141,6 +145,7 @@ def _match_to_state(match: Match) -> dict[str, Any]:
         "timeout_reminder_sent": match.timeout_reminder_sent,
         "prompt_message_ids": match.prompt_message_ids,
         "prompt_texts": match.prompt_texts,
+        "last_action_at": match.last_action_at.isoformat(),
     }
 
 
@@ -199,6 +204,9 @@ def _match_from_state(state: dict[str, Any], random: Random) -> Match:
         prompt_texts={
             int(recipient): str(text) for recipient, text in state.get("prompt_texts", {}).items()
         },
+        last_action_at=datetime.fromisoformat(str(state["last_action_at"]))
+        if state.get("last_action_at")
+        else datetime.now(UTC),
     )
 
 

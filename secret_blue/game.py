@@ -180,6 +180,7 @@ class Match:
     timeout_reminder_sent: bool = False
     prompt_message_ids: dict[int, int] = field(default_factory=dict)
     prompt_texts: dict[int, str] = field(default_factory=dict)
+    last_action_at: datetime = field(default_factory=lambda: datetime.now(UTC))
 
     @classmethod
     def from_lobby(cls, lobby: Lobby, random: Random) -> "Match":

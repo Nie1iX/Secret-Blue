@@ -212,6 +212,12 @@ msgstr "Президент {president} выбрал {name} следующим к
 msgid "game.over"
 msgstr "Игра окончена: победили {winner}.\n\n{roles}"
 
+msgid "game.over.liberal"
+msgstr "Игра окончена: победили либералы.\n\n{roles}"
+
+msgid "game.over.fascist"
+msgstr "Игра окончена: победили фашисты.\n\n{roles}"
+
 msgid "board"
 msgstr "Либеральные законы: {liberal}/5\nФашистские законы: {fascist}/6\nНеудачные выборы: {failed}/3\nПорядок президентов: {order}\nЗаконов осталось: {remaining}"
 
@@ -295,6 +301,9 @@ msgstr "📊 Статистика"
 
 msgid "home.leave"
 msgstr "Выйти из лобби"
+
+msgid "home.back"
+msgstr "← Назад"
 
 msgid "home.empty"
 msgstr "Привет, {name}!\n\nДобавь бота в группу, чтобы начать игру."

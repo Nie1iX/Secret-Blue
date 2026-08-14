@@ -1,10 +1,18 @@
 """In-memory ownership of lobbies and active matches."""
 
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from enum import Enum, auto
 from random import Random
 
-from secret_blue.domain import JoinResult, LeaveResult, Lobby, Player, StartResult
+from secret_blue.domain import (
+    CANCELLATION_TIMEOUT,
+    JoinResult,
+    LeaveResult,
+    Lobby,
+    Player,
+    StartResult,
+)
 from secret_blue.game import Match
 from secret_blue.game_persistence import GamePersistence
 
@@ -105,6 +113,26 @@ class GameStore:
             self._delete_snapshot(chat_id)
             return True
         return False
+
+    def can_cancel(
+        self, chat_id: int, actor_id: int, is_admin: bool, *, now: datetime | None = None
+    ) -> bool:
+        """Allow owners/admins immediately and any participant after inactivity."""
+        game = self.lobby(chat_id) or self.match(chat_id)
+        if game is None:
+            return False
+        if actor_id == game.initiator_id or is_admin:
+            return True
+        if actor_id not in game.players:
+            return False
+        activity_at = game.created_at if isinstance(game, Lobby) else game.last_action_at
+        return (now or datetime.now(UTC)) - activity_at >= CANCELLATION_TIMEOUT
+
+    def record_action(self, chat_id: int, *, now: datetime | None = None) -> None:
+        """Restart the abandonment timer after a successful game action."""
+        match = self.match(chat_id)
+        if match is not None:
+            match.last_action_at = now or datetime.now(UTC)
 
     def save(self, chat_id: int) -> None:
         """Persist the current active state after a match transition."""
